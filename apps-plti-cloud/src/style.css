@@ -1,0 +1,121 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --dark: #107562;
+  --gutter: clamp(20px, 2.4vw, 48px);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #202b39;
+  background: #f6f8fa;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  flex: 1;
+  padding: clamp(48px, 18vh, 180px) var(--gutter) 48px;
+}
+h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 36px;
+  color: #172734;
+  font-size: clamp(28px, 6vw, 36px);
+  letter-spacing: -0.05em;
+}
+.domain {
+  color: #586574;
+  font-weight: 450;
+}
+nav {
+  display: grid;
+  gap: 16px;
+}
+.app {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 4vw, 22px);
+  padding: clamp(16px, 4vw, 26px);
+  text-decoration: none;
+  color: #586574;
+  background: white;
+  border: 1px solid #e1e6eb;
+  border-radius: 18px;
+  box-shadow: 0 2px 4px #20304c05, 0 8px 24px #20304c06;
+}
+.app:hover {
+  border-color: #69bcae;
+  box-shadow: 0 4px 18px #10756215;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(52px, 12vw, 68px);
+  aspect-ratio: 1;
+  background: #e6f5f0;
+  border-radius: 24%;
+}
+.app strong {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  color: #172734;
+  margin-bottom: 2px;
+}
+.arrow {
+  flex: none;
+  margin-left: auto;
+  color: var(--dark);
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid #09836e;
+  outline-offset: 3px;
+}
+dialog {
+  width: min(460px, 94vw);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 20px 70px #11273526;
+  color: inherit;
+  padding: 20px 24px 24px;
+}
+dialog::backdrop {
+  background: #10263750;
+}
+h2 {
+  margin: 0 32px 0 0;
+  font-size: 21px;
+}
+dialog button {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #667282;
+  border-radius: 6px;
+}
+dialog button:hover {
+  background: #eff3f5;
+}
+p {
+  margin: 15px 0 0;
+  color: #576477;
+}

@@ -1,0 +1,12 @@
+# Dependencies and build output in every app
+node_modules/
+dist/
+
+# Python build caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Local files
+.DS_Store
+npm-debug.log*

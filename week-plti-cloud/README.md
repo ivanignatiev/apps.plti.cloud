@@ -1,0 +1,43 @@
+# Week
+
+An offline planner for a single week. Build the app and open [dist/index.html](dist/index.html) directly in a modern desktop browser. The file contains the entire app, including its icons. It works without a server, network connection or account.
+
+The first visit opens an editable example for the current week. Choose **File → New week → Start blank week** to clear the example. Click or drag in the calendar to add a block. Only the name is required.
+
+- Click the all-day row for untimed plans. In the time grid, click for 15 minutes or drag for a longer interval.
+- Drag blocks between days, move timed blocks in 15-minute steps, or resize either edge from 06:30 to midnight.
+- Add or remove repeat days. Keep separate completion states and meeting notes.
+- Format descriptions and weekly or daily notes with lists, links and checklists.
+- Create categories directly from a block. Hover over the color bar for hours or expand **Categories** for the full list.
+- Print a day or the weekly report.
+- Clear all blocks while keeping the dates, notes and categories for the current week.
+
+**Keep a file backup.** Week saves the active plan to browser storage where available. Local file storage depends on the browser, profile and file location. Use **File → Save** for a portable JSON copy before changing weeks or moving the app. Files contain plain text, including your notes. This development build uses version 3 plans and leaves older browser data untouched.
+
+[User guide](USER_GUIDE.md) · [File format](FILE_FORMAT.md) · [MIT license](LICENSE)
+
+## Development
+
+Edit the files in `src/`. Run `npm run build` from the `week-plti-cloud/` directory to generate `dist/index.html`. The build uses only Python's standard library. The generated `dist/` folder is ignored by Git.
+
+| Source | Responsibility |
+| --- | --- |
+| `template.html`, `style.css`, `icons.js` | Page, print styles and inline SVG |
+| `model.js` | Week calculations, example data, validation and categories |
+| `editor.js` | Rich text, task lists, links and HTML sanitization |
+| `planner.js` | Calendar layout, selection, notes and reports |
+| `dialogs.js`, `app.js` | Editing, local persistence, file operations and navigation |
+
+### Checks
+
+```sh
+npm run build
+npm install
+npm test
+```
+
+`npm test` builds the app and tests the generated `dist/index.html`. To check whether an existing build is current, run `python3 build.py --check`. Tests require Node.js 20 or newer and the development dependency Happy DOM. They exercise the generated HTML, all-day blocks, simulated drag selection, moves and resizing, repeat-day edits, category creation and removal, clearing a week, rich notes, report content, JSON round trips and local restore. There are no npm dependencies in the distributed HTML.
+
+For a browser check, open a fresh copy of the HTML offline. Try a reverse drag, format text in each editor, click checklist items, save and reload a week, then inspect the day and week print previews. Check the last slot at 23:45 and a week crossing New Year's Day.
+
+Keep [FILE_FORMAT.md](FILE_FORMAT.md), the validator and the round-trip tests in sync with all persistence changes. Avoid committing exported plans or real notes.

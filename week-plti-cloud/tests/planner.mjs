@@ -1,0 +1,511 @@
+// Exercise the actual offline bundle in an isolated DOM. No network or browser storage.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Window } from 'happy-dom';
+
+const html = readFileSync('dist/index.html', 'utf8');
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
+const env = new Window({ url: 'https://week.invalid/' });
+const { document, localStorage, NodeFilter } = env;
+const run = new Function(
+  'window',
+  'document',
+  'localStorage',
+  'NodeFilter',
+  'getSelection',
+  'innerWidth',
+  'setTimeout',
+  'clearTimeout',
+  match[1] +
+    '\nreturn {get plan(){return plan},$, $$,validate,reportHTML,editBlock,editCategories,editWeek,layout,time,printPlan,weekNumber,autoLink,download,loadFile,sanitize};'
+);
+function launch() {
+  document.open();
+  document.write(html.replace(match[0], ''));
+  return run(
+    env,
+    document,
+    localStorage,
+    NodeFilter,
+    () => env.getSelection(),
+    1440,
+    env.setTimeout.bind(env),
+    env.clearTimeout.bind(env)
+  );
+}
+const app = launch();
+const spec = readFileSync('FILE_FORMAT.md', 'utf8');
+const exampleFile = JSON.parse(spec.split('```json')[1].split('```')[0]);
+assert.deepEqual(app.validate(exampleFile), exampleFile);
+const { $, $$ } = app;
+const submit = () => $('#modal form').onsubmit({ preventDefault() {} });
+function change(el, v) {
+  el.value = v;
+  el.dispatchEvent(new env.Event('change'));
+}
+function write(el, markup) {
+  el.innerHTML = markup;
+  el.dispatchEvent(new env.InputEvent('input'));
+}
+function roundTrip() {
+  assert.deepEqual(app.validate(JSON.parse(JSON.stringify(app.plan))), app.plan);
+}
+assert.equal($$('.column').length, 7);
+assert.equal(document.title, 'Week');
+assert.equal($('.brand').textContent.trim(), 'Week');
+assert.equal($('.siteFooter a[href*="github.com"]').href, 'https://github.com/ivanignatiev/apps.plti.cloud');
+$('#about').click();
+assert.ok($('#aboutDialog').open);
+assert.equal($('#aboutTitle').textContent, 'About Week');
+$('#aboutDialog button').click();
+assert.ok(!$('#aboutDialog').open);
+assert.equal($$('.block').length, app.plan.blocks.length);
+assert.equal(new Date(app.plan.start).getUTCDay(), 1);
+assert.equal(app.weekNumber(new Date('2021-01-01')), 53);
+assert.equal(app.weekNumber(new Date('2026-12-31')), 53);
+assert.equal(app.time(1440), '00:00');
+roundTrip();
+$('#h12').click();
+assert.equal(app.time(1440), '12:00 AM');
+assert.equal(app.time(720), '12:00 PM');
+const task = $('#noteEditor .tasks li');
+task.dispatchEvent(new env.MouseEvent('mousedown', { bubbles: true, clientX: 3 }));
+assert.ok(!task.classList.contains('complete'));
+assert.ok(!app.plan.weekly.includes('complete'));
+$('#new').click();
+change($('#start'), '2025-12-29');
+assert.equal($('#number').value, '1');
+change($('#first'), '0');
+assert.equal($('#start').value, '2025-12-28');
+$('#number').value = '44';
+submit();
+assert.equal(app.plan.number, 44);
+assert.equal($('#range').textContent, 'Dec 28, 2025 – Jan 3, 2026');
+assert.equal($$('.block').length, 0);
+assert.equal($('#noteEditor .rich').textContent, '');
+assert.equal(app.plan.hour12, true);
+
+// Simulate pointer selection using one pixel per minute.
+const col = $$('.column')[2];
+col.getBoundingClientRect = () => ({ top: 0, height: 1050 });
+col.setPointerCapture = () => {};
+globalThis.requestAnimationFrame = () => 1;
+globalThis.cancelAnimationFrame = () => {};
+$('.calendar').getBoundingClientRect = () => ({ top: 0, bottom: 1000 });
+col.onpointerdown({ button: 0, target: col, isPrimary: true, pointerId: 1, clientY: 100 });
+col.onpointermove({ clientY: 178 });
+col.onpointerup();
+assert.equal($('#day').value, '2');
+assert.equal($('#from').value, '480');
+assert.equal($('#until').value, '570');
+assert.equal($('#until').options.length, 70);
+$('#title').value = 'Review & planning';
+$('#repeat').click();
+$$('#repeatDays input')[4].click();
+$('#category').click();
+assert.equal($('#categoryOptions').hidden, false);
+assert.equal($$('#categoryOptions i').length, app.plan.categories.length + 1);
+$('#categoryOptions button:nth-child(3)').click();
+assert.match($('#category').textContent, /Personal/);
+assert.match($('#category i').getAttribute('style'), /#f39546/);
+assert.ok($('#categoryOptions').hidden);
+write($('#description .rich'), '<b>Review</b> <ul class="tasks"><li>Make agenda</li></ul>');
+write($('#instanceEditor .rich'), 'Bring handouts');
+submit();
+assert.equal(app.plan.blocks.length, 2);
+const [a, b] = app.plan.blocks;
+assert.equal(a.category, 2);
+assert.equal(a.series, b.series);
+assert.ok(a.series);
+assert.equal(b.day, 4);
+assert.equal(b.notes, '');
+assert.equal(a.notes, 'Bring handouts');
+$('.status').click();
+assert.ok(a.done && !b.done);
+$$('.editBlock')[1].click();
+$('#all').click();
+$('#title').value = 'Daily review';
+write($('#instanceEditor .rich'), '<b>Key decisions</b>');
+submit();
+assert.equal(a.title, b.title);
+assert.notEqual(a.notes, b.notes);
+assert.ok(a.done && !b.done);
+$('#add').click();
+$('#title').value = 'Late call';
+change($('#day'), '2');
+change($('#from'), '1425');
+assert.equal($('#until').value, '1440');
+submit();
+assert.equal(app.plan.blocks[2].end, 1440);
+const overlap = app.layout([a, { ...a, start: 495 }, { ...a, start: 570, end: 600 }]);
+assert.deepEqual(
+  overlap.map((x) => [x.count, x.col]),
+  [
+    [2, 0],
+    [2, 1],
+    [1, 0],
+  ]
+);
+$('#colors').click();
+$('#categoryList .row:nth-child(3) input:nth-child(2)').value = 'Calls';
+$('#categoryList .row:nth-child(3) input[type=color]').value = '#cc0000';
+submit();
+assert.deepEqual(app.plan.categories[2], { name: 'Calls', color: '#cc0000' });
+write($('#noteEditor .rich'), '<b>Weekly goals</b>');
+$$('#days button')[4].click();
+write($('#noteEditor .rich'), 'Check https://example.com/notes');
+$('#noteEditor .rich').dispatchEvent(new env.Event('blur'));
+assert.match(app.plan.daily[4], /href="https:\/\/example.com\/notes"/);
+$('#reportTab').click();
+assert.equal($$('#report article').length, 3);
+for (const s of [
+  'Weekly goals',
+  'example.com/notes',
+  'Bring handouts',
+  'Key decisions',
+  'Calls',
+  'Planned',
+  'Done',
+  'Make agenda',
+])
+  assert.ok($('#report').textContent.includes(s), s);
+let printed = false;
+env.print = () => (printed = true);
+app.printPlan(2);
+assert.ok(printed);
+assert.equal($$('#paper article').length, 2);
+assert.ok($('#paper').textContent.indexOf('Daily review') < $('#paper').textContent.indexOf('Late call'));
+assert.ok(!$('#paper').textContent.includes('Key decisions'));
+assert.match($('#paper').textContent, /Bring handouts/);
+roundTrip();
+
+const bad = { ...app.plan, blocks: [{ ...a, end: 576 }] };
+assert.throws(() => app.validate(bad));
+for (const invalid of [
+  { version: 2 },
+  { start: '2025-02-29' },
+  { number: 0 },
+  { daily: [] },
+  { blocks: [a, a] },
+  { categories: [] },
+]) {
+  assert.throws(() => app.validate({ ...app.plan, ...invalid }));
+}
+const dirty =
+  '<img src="x" onerror="bad()"><a href="javascript:bad()">label</a><script>bad()</script><b onclick="bad()">ok</b>';
+assert.equal(app.sanitize(dirty), 'label<b>ok</b>');
+
+// Intercept the download and feed those exact bytes back to the file importer.
+let file;
+const original = URL.createObjectURL;
+URL.createObjectURL = (blob) => {
+  file = blob;
+  return 'blob:https://week.invalid/backup';
+};
+env.HTMLAnchorElement.prototype.click = function () {
+  assert.equal(this.download, `week-${app.plan.start}-week-${app.plan.number}.json`);
+};
+app.download();
+URL.createObjectURL = original;
+const backup = JSON.parse(await file.text());
+assert.deepEqual(backup, app.plan);
+$('#plannerTab').click();
+$('.editBlock').click();
+$('#delete').click();
+$('#seriesDelete').click();
+submit();
+assert.equal(app.plan.blocks.length, 1);
+async function upload(content) {
+  Object.defineProperty($('#upload'), 'files', {
+    value: [{ name: 'test.json', text: async () => content }],
+    configurable: true,
+  });
+  await app.loadFile();
+}
+await upload('bad');
+assert.equal(app.plan.blocks.length, 1);
+assert.match($('#modalTitle').textContent, /Unable/);
+submit();
+await upload(await file.text());
+submit();
+assert.deepEqual(app.plan, backup);
+// Resize both edges of an occurrence. Each pointer pixel represents a minute.
+const [first, second] = app.plan.blocks;
+const card = (b) => $(`.block[data-id="${b.id}"]`);
+const edit = (b) => card(b).querySelector('.editBlock').click();
+function resize(b, edge, delta, cancel = false) {
+  const grip = card(b).querySelector(`[data-edge="${edge}"]`);
+  const column = grip.closest('.column');
+  column.getBoundingClientRect = () => ({ top: 0, height: 1050 });
+  column.setPointerCapture = () => {};
+  column.onpointerdown({
+    button: 0,
+    target: grip,
+    isPrimary: true,
+    pointerId: 2,
+    clientY: 300,
+    preventDefault() {},
+  });
+  column.onpointermove({ clientY: 300 + delta });
+  assert.ok($('.resizePreview'));
+  if (cancel) document.dispatchEvent(new env.KeyboardEvent('keydown', { key: 'Escape' }));
+  else column.onpointerup();
+  assert.ok(!$('.resizePreview'));
+  assert.ok(!$('#modal').open);
+}
+resize(first, 'end', 32);
+assert.equal(first.end, 600);
+resize(first, 'start', -20);
+assert.equal(first.start, 465);
+assert.equal(second.start, 480);
+assert.equal(second.end, 570);
+assert.equal(first.notes, 'Bring handouts');
+assert.ok(first.done);
+resize(first, 'start', 400);
+assert.equal(first.end - first.start, 15);
+assert.ok(card(first).classList.contains('tiny'));
+resize(first, 'start', -900);
+resize(first, 'end', 1000);
+assert.deepEqual([first.start, first.end], [390, 1440]);
+resize(first, 'end', -90, true);
+assert.equal(first.end, 1440);
+assert.match(app.reportHTML(2), /6:30 AM – 12:00 AM/);
+roundTrip();
+
+// Removals affect the selected days only. Retained details are independent.
+edit(first);
+assert.ok($('#repeat').checked);
+assert.deepEqual(
+  $$('#repeatDays input:checked').map((el) => +el.value),
+  [2, 4]
+);
+assert.equal($('#done').type, 'checkbox');
+assert.ok($('#done').checked);
+$('#done').click();
+$$('#repeatDays input')[6].click();
+submit();
+const added = app.plan.blocks.find((x) => x.day === 6);
+assert.equal(added.series, first.series);
+assert.equal(added.notes, '');
+assert.equal(added.done, false);
+assert.ok(!first.done);
+assert.equal(second.notes, '<b>Key decisions</b>');
+edit(added);
+$$('#repeatDays input')[2].click();
+assert.match($('#removedDays').textContent, /Tuesday/);
+$('#modal footer .cancel').click();
+assert.ok(app.plan.blocks.includes(first));
+edit(added);
+$$('#repeatDays input')[2].click();
+submit();
+assert.ok(!app.plan.blocks.includes(first));
+assert.equal(second.notes, '<b>Key decisions</b>');
+edit(added);
+$$('#repeatDays input')[6].click();
+submit();
+assert.equal(second.series, null);
+assert.ok(!app.plan.blocks.includes(added));
+edit(second);
+$('#repeat').click();
+$$('#repeatDays input')[1].click();
+submit();
+assert.ok(second.series);
+edit(second);
+change($('#day'), '5');
+submit();
+assert.equal(second.day, 5);
+assert.equal(second.notes, '<b>Key decisions</b>');
+assert.equal(app.plan.blocks.filter((b) => b.series === second.series).length, 2);
+edit(second);
+$('#repeat').click();
+submit();
+assert.equal(second.series, null);
+assert.equal(app.plan.blocks.length, 2);
+roundTrip();
+
+// Dropping an in-use category does not remove its blocks. Remaining indices follow the labels.
+$('#colors').click();
+$('#categoryList .row button').click();
+assert.ok(!$('#categoryImpact').hidden);
+submit();
+assert.equal(second.category, 1);
+assert.equal(app.plan.categories[second.category].name, 'Calls');
+assert.equal(app.plan.blocks[1].category, null);
+$('#colors').click();
+while ($('#categoryList .row')) $('#categoryList .row button').click();
+submit();
+assert.equal(app.plan.categories.length, 0);
+assert.equal(second.category, null);
+assert.match(app.reportHTML(), /Uncategorized/);
+roundTrip();
+$('#clearBlocks').click();
+$('#modal footer .cancel').click();
+assert.equal(app.plan.blocks.length, 2);
+$('#clearBlocks').click();
+submit();
+assert.equal(app.plan.blocks.length, 0);
+assert.equal($$('.block').length, 0);
+assert.equal(app.plan.weekly, backup.weekly);
+assert.deepEqual(app.plan.daily, backup.daily);
+assert.equal(app.plan.start, backup.start);
+assert.equal(app.plan.number, backup.number);
+assert.ok($('#clearBlocks').disabled);
+roundTrip();
+const empty = $('.column');
+empty.getBoundingClientRect = () => ({ top: 0, height: 1050 });
+empty.setPointerCapture = () => {};
+for (const [clientY, start] of [
+  [1, 390],
+  [105, 495],
+  [1049, 1425],
+]) {
+  empty.onpointerdown({ button: 0, target: empty, isPrimary: true, pointerId: 3, clientY });
+  empty.onpointerup();
+  assert.equal(+$('#from').value, start);
+  assert.equal(+$('#until').value, start + 15);
+  assert.match($('#category').textContent, /Uncategorized/);
+  $('#modal footer .cancel').click();
+}
+$('#add').click();
+$('#title').value = 'Uncategorized test';
+submit();
+assert.equal(app.plan.blocks[0].category, null);
+assert.equal(app.plan.blocks[0].end - app.plan.blocks[0].start, 15);
+roundTrip();
+// The distribution remains available while the category list is collapsed.
+assert.equal($('#toggleCategories').getAttribute('aria-expanded'), 'false');
+assert.ok($('#breakdown').hidden);
+assert.equal($('#totalHours').textContent, '15m');
+assert.equal($('.bar span').getAttribute('aria-label'), 'Uncategorized · 15m');
+$('#toggleCategories').click();
+assert.ok(!$('#breakdown').hidden);
+assert.equal($('#toggleCategories').getAttribute('aria-expanded'), 'true');
+
+// Add a category from a new all-day block without losing any form state.
+assert.equal($$('.addAllDay').length, 7);
+$$('.addAllDay')[1].click();
+assert.ok($('#allDay').checked);
+assert.ok($('#from').parentElement.hidden && $('#until').parentElement.hidden);
+$('#title').value = 'Festival';
+$('#repeat').click();
+$$('#repeatDays input')[3].click();
+write($('#instanceEditor .rich'), 'Bring a hat');
+$('#done').click();
+$('#category').click();
+$('#newCategory').click();
+assert.ok($('#categoryDialog').open);
+$('#categoryDialog .outline').click();
+assert.ok($('#modal').open && !$('#categoryDialog').open);
+assert.equal(app.plan.categories.length, 0);
+$('#category').click();
+$('#newCategory').click();
+$('#newName').value = '  Arts & culture  ';
+$('#newColor').value = '#cc4400';
+const createCategory = () => $('#categoryDialog form').onsubmit({ preventDefault() {} });
+createCategory();
+assert.ok($('#modal').open && !$('#categoryDialog').open);
+assert.equal($('#title').value, 'Festival');
+assert.equal($('#category').textContent, 'Arts & culture');
+assert.match($('#category i').getAttribute('style'), /#cc4400/);
+assert.deepEqual(app.plan.categories, [{ name: 'Arts & culture', color: '#cc4400' }]);
+submit();
+const [timed, festival, repeat] = app.plan.blocks;
+assert.deepEqual([festival.day, repeat.day], [1, 3]);
+assert.equal(festival.category, 0);
+assert.ok(festival.done && !repeat.done);
+assert.equal(festival.notes, 'Bring a hat');
+assert.equal($$('#allDayRow .block').length, 2);
+assert.equal($$('#schedule .block').length, 1);
+assert.ok(!$('#allDayRow .grip'));
+assert.equal($('#totalHours').textContent, '15m');
+assert.equal($$('.bar span').length, 1);
+assert.match($('#breakdown').textContent, /2 all day/);
+assert.ok(!$('#breakdown').hidden);
+assert.match(app.reportHTML(), /2 all-day blocks/);
+assert.match(app.reportHTML(1), /All day/);
+assert.match(app.reportHTML(), /1 of 3 done/);
+for (const block of [festival, repeat]) {
+  assert.deepEqual([block.allDay, block.start, block.end], [true, null, null]);
+  for (const invalid of [{ start: 540 }, { end: 555 }, { allDay: false }, { allDay: null }])
+    assert.throws(() => app.validate({ ...app.plan, blocks: [{ ...block, ...invalid }] }));
+}
+roundTrip();
+
+// Exercise pointer moves on both rows. One minute per vertical pixel and 100px per day.
+const box = $('.calendar');
+box.getBoundingClientRect = () => ({ top: 0, bottom: 1200, left: 0, right: 700 });
+box.setPointerCapture = () => {};
+function drag(block, day, dy, cancel = false) {
+  const selector = block.allDay ? '.allDayCell' : '.column';
+  $$(selector).forEach((el, i) => {
+    el.getBoundingClientRect = () => ({ left: i * 100, right: (i + 1) * 100, height: 1050 });
+  });
+  const button = card(block).querySelector('.editBlock');
+  const event = (type, index, y) => new env.PointerEvent(type, {
+    button: 0, pointerId: 7, isPrimary: true, pointerType: 'mouse',
+    clientX: index * 100 + 50, clientY: y, bubbles: true,
+  });
+  const y = block.allDay ? 40 : block.start - 390 + 100;
+  button.dispatchEvent(event('pointerdown', block.day, y));
+  document.dispatchEvent(event('pointermove', day, y + dy));
+  assert.ok(box.classList.contains('moving'));
+  if (!box.classList.contains('invalidDrop'))
+    assert.equal(+$('.ghost').parentElement.dataset.day, day);
+  if (cancel) document.dispatchEvent(new env.KeyboardEvent('keydown', { key: 'Escape' }));
+  document.dispatchEvent(event('pointerup', day, y + dy));
+  assert.ok(!$('.ghost') && !$('#modal').open && !box.classList.contains('moving'));
+}
+drag(festival, 3, 0);
+assert.equal(festival.day, 1);
+drag(festival, 2, 0, true);
+assert.equal(festival.day, 1);
+drag(festival, 0, 0);
+assert.equal(festival.day, 0);
+assert.ok(festival.done && festival.notes === 'Bring a hat');
+assert.equal(festival.series, repeat.series);
+assert.ok(app.reportHTML(0).indexOf('Festival') < app.reportHTML(0).indexOf('Uncategorized test'));
+drag(timed, 5, 37);
+assert.deepEqual([timed.day, timed.start, timed.end], [5, 570, 585]);
+drag(timed, 5, -280);
+assert.deepEqual([timed.start, timed.end], [390, 405]);
+drag(timed, 0, 1090);
+assert.deepEqual([timed.day, timed.start, timed.end], [0, 1425, 1440]);
+drag(timed, 8, 0);
+assert.equal(timed.day, 0);
+assert.deepEqual(JSON.parse(localStorage.getItem('weekflow.plan.v3')), app.plan);
+roundTrip();
+
+// Switch a single occurrence to timed and then apply all-day mode to the series.
+edit(festival);
+$('#allDay').click();
+assert.ok(!$('#from').parentElement.hidden);
+change($('#from'), '600');
+change($('#until'), '690');
+submit();
+assert.deepEqual([festival.allDay, festival.start, festival.end], [false, 600, 690]);
+assert.ok(repeat.allDay);
+assert.equal($('#totalHours').textContent, '1h 45m');
+assert.match($('.bar span').getAttribute('aria-label'), /Arts & culture · 1h 30m/);
+edit(repeat);
+$('#all').click();
+submit();
+assert.ok(festival.allDay && festival.done && festival.notes === 'Bring a hat');
+assert.equal($('#totalHours').textContent, '15m');
+$('#toggleCategories').click();
+assert.ok($('#breakdown').hidden);
+roundTrip();
+$('#new').click();
+submit();
+assert.equal(app.plan.categories.length, 6);
+assert.ok(!app.plan.weekly);
+assert.throws(() => app.validate({ ...exampleFile, version: 1 }));
+assert.throws(() =>
+  app.validate({ ...exampleFile, blocks: [exampleFile.blocks[0], { ...exampleFile.blocks[1], day: 0 }] })
+);
+await upload(await file.text());
+submit();
+assert.deepEqual(launch().plan, backup);
+console.log(
+  'Passed week setup, 15-minute clicks, all-day blocks, drag selection, moves, resize, reset, repeat-day edits, status, edits, category picker and distribution, links, notes, reports, print content, validation, file round trip and local restore.'
+);
+await env.happyDOM.close();

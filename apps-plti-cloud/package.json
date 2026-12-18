@@ -1,0 +1,7 @@
+{
+  "name": "apps-plti-cloud",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py"
+  }
+}

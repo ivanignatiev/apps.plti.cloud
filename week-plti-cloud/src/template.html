@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#087d6b">
+<title>Week</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><!-- WEEK ICON -->Week</div>
+  <nav>
+    <button id="plannerTab" data-icon="calendar" title="Planner"><span>Planner</span></button>
+    <button id="reportTab" data-icon="chart" title="Weekly report"><span>Weekly report</span></button>
+  </nav>
+  <button id="week" title="Configure this week">
+    <strong id="weekNumber"></strong><span id="range"></span>
+  </button>
+  <div class="actions">
+    <span id="saved" role="status"></span>
+    <details class="files">
+      <summary data-icon="folder" title="File menu"><span>File</span></summary>
+      <div class="panel">
+        <button id="new" data-icon="filePlus">New week</button>
+        <button id="load" data-icon="folder">Load</button>
+        <button id="save" data-icon="download">Save</button>
+        <button id="clearBlocks" data-icon="trash">Clear blocks</button>
+      </div>
+    </details>
+    <input id="upload" type="file" accept=".json,application/json" hidden>
+    <div class="toggle" aria-label="Time format"><button id="h12">12h</button><button id="h24">24h</button></div>
+    <button id="printDay" class="outline" data-icon="printer" title="Print day"><span>Print day</span></button>
+    <button id="add" class="primary" data-icon="plus" title="Add block"><span>Add block</span></button>
+    <button id="printWeek" class="primary" data-icon="printer" title="Print report" hidden><span>Print report</span></button>
+  </div>
+</header>
+<main>
+  <div id="planner">
+    <section class="panel calendar" aria-label="Weekly calendar">
+      <div class="calendarHead">
+        <div id="days" class="grid"></div>
+        <div id="allDayRow" class="grid"></div>
+      </div>
+      <div id="schedule" class="grid"></div>
+    </section>
+    <aside>
+      <section class="panel notes">
+        <div class="panelTitle">
+          <button id="noteChoice"></button>
+          <button id="expand" class="icon" title="Expand notes" data-icon="expand"></button>
+        </div>
+        <div id="noteEditor"></div>
+      </section>
+      <section class="panel categories">
+        <div class="panelTitle">
+          <button id="toggleCategories" aria-expanded="false" aria-controls="breakdown" data-icon="palette">Categories</button>
+          <small id="totalHours"></small>
+          <button id="colors" class="icon" title="Edit categories" data-icon="pencil"></button>
+        </div>
+        <div id="distribution"></div>
+        <div id="breakdown" hidden></div>
+      </section>
+    </aside>
+  </div>
+  <section id="report" hidden></section>
+</main>
+<!-- FOOTER -->
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="dialogTitle">
+    <h2 id="aboutTitle">About Week</h2>
+    <button type="button" class="icon" data-icon="close" aria-label="Close"></button>
+  </div>
+  <div class="dialogBody">
+    <p>Week is an offline-first calendar for planning one week at a time. See your schedule and notes together in a single view.</p>
+    <p>No registration is required. Week runs in your browser without external dependencies or analytics tools. Your plan stays on your device and never syncs with external services.</p>
+    <p>AI generated the entire app under the direction of Ivan Ignatiev.</p>
+  </div>
+</dialog>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<dialog id="categoryDialog" aria-labelledby="categoryTitle">
+  <form>
+    <div class="dialogTitle"><h2 id="categoryTitle">New category</h2></div>
+    <div class="dialogBody">
+      <div class="row newCategoryFields">
+        <label>Color<input id="newColor" type="color" value="#5289ac"></label>
+        <label>Name<input id="newName" required maxlength="48" pattern=".*\S.*" autofocus></label>
+      </div>
+    </div>
+    <footer>
+      <button type="button" class="outline">Cancel</button>
+      <button type="submit" class="primary">Create category</button>
+    </footer>
+  </form>
+</dialog>
+<dialog id="linkDialog" aria-labelledby="linkTitle"></dialog>
+<div id="menu" class="panel" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="paper"></div>
+<script>
+'use strict';
+/* SCRIPT */
+</script>
+</body>
+</html>

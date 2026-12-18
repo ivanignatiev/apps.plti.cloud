@@ -1,0 +1,13 @@
+{
+  "name": "week",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "npm run build && node tests/planner.mjs"
+  },
+  "devDependencies": {
+    "happy-dom": "20.14.6"
+  }
+}
