@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Roadmap</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><!-- ROADMAP ICON -->Roadmap</div>
+<nav id="views" aria-label="Views"></nav>
+<div class="spacer"></div><span id="saveState" role="status"></span>
+<button id="files" data-act="files" aria-haspopup="true"></button>
+</div></header>
+<main class="wrap"><div id="actions"></div><div id="workspace"><section id="content"></section><aside id="yearNotes" aria-label="Year notes" class="panel"></aside></div></main>
+<!-- FOOTER -->
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="panelTitle">
+    <h2 id="aboutTitle">About Roadmap</h2>
+    <div class="spacer"></div>
+    <button type="button" class="square" aria-label="Close"></button>
+  </div>
+  <p>Roadmap helps you plan a year across different areas of your life and work. Link monthly goals and milestones to annual goals, keep notes and review progress by quarter.</p>
+  <p>Your plan stays in this browser. Use <strong>File → Export JSON</strong> to keep a backup or move your plan to another device.</p>
+</dialog>
+<input type="file" accept=".json,application/json" id="load" hidden>
+<div id="popup" hidden></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<dialog id="promptBox" aria-labelledby="promptTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+/* SCRIPT */
+</script>
+</body></html>

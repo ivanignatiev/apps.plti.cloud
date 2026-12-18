@@ -1,4 +1,4 @@
-"""Inline the assets used by both sites into a single HTML file."""
+"""Inline the assets used by the catalog and apps into a single HTML file."""
 from pathlib import Path
 from sys import argv
 
@@ -14,12 +14,18 @@ def build(root, domain, script=""):
     page = read(src / "template.html")
     footer = read(shared / "footer.html").replace("{{domain}}", domain)
     styles = read(src / "style.css") + "\n" + read(shared / "footer.css")
-    page = page.replace("<!-- WEEK ICON -->", read(shared / "week.svg"))
+    notices = [read(shared.parent / "LICENSE")]
+    for name in ("week", "roadmap"):
+        marker = f"<!-- {name.upper()} ICON -->"
+        if marker in page:
+            page = page.replace(marker, read(shared / f"{name}.svg"))
+            license_text = read(shared.parent / f"{name}-plti-cloud" / "LICENSE")
+            if license_text not in notices:
+                notices.append(license_text)
     page = page.replace("<!-- FOOTER -->", footer)
     page = page.replace("/* STYLES */", styles)
     page = page.replace("/* SCRIPT */", script)
-    # Both pages include Week's icon and footer.
-    notice = read(shared.parent / "week-plti-cloud" / "LICENSE")
+    notice = "\n\n".join(notices)
     page = page.replace("<!doctype html>", f"<!doctype html>\n<!--\n{notice}\n-->") + "\n"
 
     target = root / "dist" / "index.html"

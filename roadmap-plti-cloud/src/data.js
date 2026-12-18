@@ -1,0 +1,129 @@
+const schema = /* SCHEMA */;
+const symbols=schema.properties.streams.items.properties.icon.anyOf[0].enum;
+const colors=['#8756dc','#367be5','#18996c','#df8b16','#e6638a','#16a6b0','#e5623c','#7166d9','#577187'];
+const months='January February March April May June July August September October November December'.split(' ');
+const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const blank=(year=new Date().getFullYear())=>({version:4,nextYearRef:1,nextMonthRef:1,year,notes:'',hiddenMonths:[],streams:[]});
+const dateSymbols=schema.properties.streams.items.properties.dates.items.properties.icon.anyOf[0].enum;
+const refOrder=new Intl.Collator(undefined,{numeric:true,sensitivity:'accent'});
+const byRef=(a,b)=>a.ref&&b.ref?refOrder.compare(a.ref,b.ref):Number(!!b.ref)-Number(!!a.ref);
+const goalsFor=(s,month)=>s.goals.filter(g=>g.month===month).sort(byRef);
+const annual=s=>goalsFor(s,null);
+const streamItems=s=>[...s.goals,...s.comments,...s.dates];
+const linkedItems=(s,id)=>streamItems(s).filter(item=>item.yearGoalId===id);
+const itemMonth=item=>item.date?Number(item.date.slice(5,7)):item.month;
+function example(){
+ const d=blank();
+ const samples=[
+  ['Personal',['Explore three new places','Make more time for creativity'],[
+    [1,'Plan Japan trip',0,1,'<p>Compare spring train routes and hotels.</p>'],[1,'Start journaling'],
+    [2,'Book flights',0,1], [3,'Pottery workshop',1,0,'<p>Look for a weekend workshop.</p>'],
+    [4,'Japan trip',0,0,'<ul class="tasks"><li data-checked="true">Reserve rail passes</li><li>Pack bags</li><li>Download maps</li></ul>'],
+    [6,'Weekend in Lisbon',0],[8,'Go camping'],[10,'Visit Copenhagen',0],[12,'Family gathering']
+  ]],
+  ['Business',['Launch my studio','Grow to 10 clients','Publish a newsletter'],[
+    [1,'Define Q1 strategy',0,1,'<p>Prioritize the studio launch and first two clients.</p>'],
+    [2,'Launch website',0,1],[2,'Pitch 5 clients'],[3,'Onboard first client',1,0,'<ul class="tasks"><li data-checked="true">Send proposal</li><li>Schedule kickoff</li></ul>'],
+    [4,'Start newsletter',2],[5,'Host a webinar',1,0,'<p>Invite a guest speaker.</p>'],[6,'Review Q2 results'],[7,'Find a partner',1],[9,'Run a workshop',1],[11,'Plan next year']
+  ]],
+  ['Health',['Run a half marathon','Build a strength routine'],[
+    [1,'Join a gym',1,1],[2,'Run 5 km',null,1],[3,'Strength training',1],[4,'Run 10 km',0],
+    [5,'Try yoga'],[6,'Half marathon',0],[9,'Join a running club'],[11,'Trail run',0]
+  ]],
+  ['Learning',['Reach B1 in Spanish','Read 12 books'],[
+    [1,'Start Spanish',0,1],[2,'Read Atomic Habits',1,0,'<p>Write down three habits to try.</p>'],[3,'Finish A1 course',0],[5,'Join a book club',1],[6,'Language exchange',0],[8,'Finish A2 course',0],[12,'Take B1 exam',0]
+  ]]
+ ];
+ samples.forEach(([title,targets,items],i)=>{
+    const goals=targets.map(t=>({title:t,id:uid(),month:null,notes:'',status:'planned',yearGoalId:null}));
+    for(const [month,t,parent,done,notes=''] of items)goals.push({title:t,id:uid(),month,notes,status:done?'done':'planned',yearGoalId:goals[parent]?.id||null});
+    for(const g of goals)g.ref=formatRef(!g.month,g.month?d.nextMonthRef++:d.nextYearRef++);
+    d.streams.push({id:uid(),title,hidden:false,expanded:false,dates:[],comments:[],color:colors[i],icon:symbols[i],goals,notes:''});
+ });
+ d.streams[0].comments.push({id:uid(),month:2,text:'Spring flights are cheaper midweek.'});
+ d.streams[0].dates.push({id:uid(),date:d.year+'-04-08',title:'Flight to Tokyo',kind:'milestone',icon:'plane',description:'Arrive in time for cherry blossom season.'});
+ d.streams[1].dates.push({id:uid(),date:d.year+'-03-31',title:'Quarterly review',kind:'deadline',icon:'clock',description:'Send results to the team.'});
+ d.streams[2].dates.push({id:uid(),date:d.year+'-06-14',title:'Race day',kind:'milestone',icon:'flag',description:''});
+ return d;
+}
+function formatRef(isYear,n){
+ return (isYear?'Y':'M')+String(n).padStart(2,'0');
+}
+function usedRef(d,ref,except){
+ return d.streams.some(s=>streamItems(s).some(item=>item!==except&&item.ref?.toUpperCase()===ref.toUpperCase()));
+}
+function suggestRef(d,isYear){
+ const counter=isYear?'nextYearRef':'nextMonthRef';
+ const next=n=>n===schema.properties[counter].maximum?1:n+1;
+ let number=d[counter];
+ while(usedRef(d,formatRef(isYear,number)))number=next(number);
+ return {counter,next:next(number),ref:formatRef(isYear,number)};
+}
+function validDate(value,year){
+ const date=new Date(value+'T00:00:00Z');
+ return value.startsWith(year+'-')&&Number.isFinite(date.valueOf())&&date.toISOString().slice(0,10)===value;
+}
+function setYear(d,year){
+ let adjusted=false;
+ for(const s of d.streams)for(const item of s.dates){
+   item.date=year+item.date.slice(4);
+   if(!validDate(item.date,year)){item.date=year+'-02-28';adjusted=true}
+ }
+ d.year=year;
+ return adjusted;
+}
+// A flag pair, keycap, skin tone or joined sequence can be one visible icon.
+function singleEmoji(value){
+ if(!value||value.length>128)return false;
+ const emoji=/^(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*(?:[\u{E0020}-\u{E007E}]+\u{E007F})?)$/u;
+ if(!emoji.test(value))return false;
+ return !Intl.Segmenter||Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(value)).length===1;
+}
+// Validator for the subset of JSON Schema used by the published file format.
+function conforms(x,r){
+ if(r.anyOf)return r.anyOf.some(a=>conforms(x,a));
+ if(r.enum)return r.enum.includes(x);
+ if('const' in r)return r.const===x;
+ switch(r.type){
+ case 'boolean':return typeof x==='boolean';
+ case 'null':return x===null;
+ case 'string':return typeof x==='string'&&(r.format!=='single-emoji'||singleEmoji(x))&&(!r.pattern||new RegExp(r.pattern).test(x));
+ case 'integer':return Number.isInteger(x)&&x>=r.minimum&&x<=r.maximum;
+ case 'object':return x!==null&&typeof x==='object'&&!Array.isArray(x)
+   &&r.required.every(k=>Object.hasOwn(x,k))
+   &&Object.keys(x).every(k=>Object.hasOwn(r.properties,k)&&conforms(x[k],r.properties[k]));
+ case 'array':return Array.isArray(x)&&(!r.maxItems||x.length<=r.maxItems)&&(!r.uniqueItems||new Set(x).size===x.length)&&x.every(v=>conforms(v,r.items));
+ default:return false;
+ }
+}
+function validate(d){
+ if(!conforms(d,schema))throw Error('Choose a valid Roadmap version 4 JSON file.');
+ const seen=new Set(),refs=new Set();
+ for(const s of d.streams){
+   const parents=new Set(annual(s).map(g=>g.id));
+   for(const item of s.dates)if(!validDate(item.date,d.year))throw Error('Invalid date for this year.');
+   for(const item of [s,...streamItems(s)]){
+     if(item.ref){
+       const key=item.ref.toUpperCase();
+       if(refs.has(key))throw Error('Duplicate reference.');
+       refs.add(key);
+     }
+     if(seen.has(item.id))throw Error('Duplicate item ID.');
+     seen.add(item.id);
+     if(item.yearGoalId&&(!itemMonth(item)||!parents.has(item.yearGoalId)))throw Error('Invalid year goal link.');
+   }
+ }
+ return d;
+}
+function placeItem(from,to,group,item){
+ if(from&&from!==to){
+   from[group].splice(from[group].indexOf(item),1);
+   item.yearGoalId=null;
+   if(group==='goals'&&item.month===null)unlink(from,item.id);
+ }
+ if(!to[group].includes(item))to[group].push(item);
+}
+const placeGoal=(from,to,g)=>placeItem(from,to,'goals',g);
+function unlink(s,id){
+ for(const item of linkedItems(s,id))item.yearGoalId=null;
+}

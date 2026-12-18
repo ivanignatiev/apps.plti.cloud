@@ -10,3 +10,6 @@ __pycache__/
 # Local files
 .DS_Store
 npm-debug.log*
+
+# Personal roadmap backups
+/roadmap-plti-cloud/exports/
