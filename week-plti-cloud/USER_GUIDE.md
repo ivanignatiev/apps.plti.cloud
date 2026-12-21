@@ -66,7 +66,15 @@ Click the pencil beside **Categories**. Click a color to change it, edit its lab
 
 ## Review and print
 
-**Print day** opens a list of the seven dates. Choose a date to open the browser print dialog with that day's blocks in time order, their descriptions, occurrence notes, categories, statuses and daily notes.
+Open **Print** from the planner or weekly report.
+
+- **Print week…** aligns all seven days on a shared time grid. Choose **From** and **Until** in 15-minute steps. The default focus is 08:00–22:00. All-day events appear at the top. Earlier and later events stay visible, with empty hours outside the range removed.
+- **Print days (A5)…** lets you tick any dates or **Select all days**. Choose **Print** to place two detailed days side by side on each landscape A4 sheet, in date order. Cut along the dashed line. With an odd number of dates, the last right half stays blank.
+- Choose a **date** directly from the menu for a full-page day. Both day formats include descriptions, occurrence notes, categories, statuses and daily notes.
+
+In **Print week…**, expand **Shorten events** to choose individual occurrences. Events entirely outside the focus hours start checked. Checked events keep their title, times, color and completion mark, omit the category name and use up to 30 minutes of grid space. Events starting together stack in one cell. When events overlap, the next start takes priority over the previous event's shading. The printed times show the full duration. These choices apply only to this printout.
+
+For the week overview and A5 days, check that the browser uses **A4**, **Landscape** and **1 page per sheet**. Week already pairs the A5 days. Busy schedules or long notes can continue onto additional sheets.
 
 **Weekly report** shows the current plan with weekly notes, all seven days, daily notes and every block. Return to **Planner** to edit. Reopening the report reflects the changes. Use **Print report** for a paper copy or select a PDF destination in your browser. If the preview lacks color, enable background graphics in print settings.
 

@@ -95,14 +95,14 @@ document.addEventListener('keydown', (e) => {
 });
 window.addEventListener('resize', closeMenu);
 window.addEventListener('beforeprint', () => {
-  if (!$('#paper').innerHTML) preparePaper();
+  if (!$('#paper').innerHTML) $('#paper').innerHTML = weeklyReportHTML();
 });
 window.addEventListener('afterprint', () => ($('#paper').innerHTML = ''));
 $$('[data-icon]').forEach((el) => {
   el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon));
   if (el.title && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.title);
 });
-$('#printDay').insertAdjacentHTML('beforeend', icon('down', 20));
+$('#printMenu').insertAdjacentHTML('beforeend', icon('down', 20));
 $('.files summary').insertAdjacentHTML('beforeend', icon('down', 16));
 $('#toggleCategories').insertAdjacentHTML('beforeend', icon('down', 18));
 $('#toggleCategories').onclick = () => {
@@ -110,11 +110,12 @@ $('#toggleCategories').onclick = () => {
   list.hidden = !list.hidden;
   $('#toggleCategories').setAttribute('aria-expanded', !list.hidden);
 };
-$('#printDay').onclick = () =>
-  popup(
-    $('#printDay'),
-    plan.daily.map((_, d) => [dayLabel(d), () => printPlan(d)])
-  );
+$('#printMenu').onclick = () =>
+  popup($('#printMenu'), [
+    ['Print week…', choosePrintWeek],
+    ['Print days (A5)…', choosePrintDays],
+    ...plan.daily.map((_, d) => [dayLabel(d), () => printPlan(reportHTML(d))]),
+  ]);
 $('#noteChoice').onclick = () =>
   popup($('#noteChoice'), [
     ['Weekly notes', () => chooseNote(-1), noteDay === -1],
@@ -134,7 +135,7 @@ $('#reportTab').onclick = () => {
   reporting = true;
   render();
 };
-$('#printWeek').onclick = () => printPlan();
+$('#printReport').onclick = () => printPlan(weeklyReportHTML());
 $('#about').onclick = () => $('#aboutDialog').showModal();
 $('#aboutDialog button').onclick = () => $('#aboutDialog').close();
 $('#week').onclick = () => editWeek();

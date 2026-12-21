@@ -21,6 +21,93 @@ function dialog(title, content, submit, accept, extra = '', kind = '') {
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
+function choosePrintWeek() {
+  const groups = plan.daily.map((_, day) => {
+    const items = dayBlocks(day);
+    if (!items.length) return '';
+    return `<h3>${dayLabel(day)}</h3>` + items.map((b) =>
+      `<label class="inline"><input type="checkbox" value="${b.id}">
+        <span>${rangeText(b)} · ${esc(b.title)}</span></label>`
+    ).join('');
+  });
+  dialog(
+    'Print week',
+    `<p>Focus the time grid on these hours. Earlier and later events still print in shorter rows.</p>
+    <div class="row">
+      <label>From<select id="printFrom">${times()}</select></label>
+      <label>Until<select id="printUntil">${times(true)}</select></label>
+    </div>
+    <details id="compactBlocks" ${plan.blocks.length ? '' : 'hidden'}>
+      <summary>Shorten events <span></span></summary>
+      <p>Checked events use less space and omit the category name. Events outside the focus hours are checked automatically.</p>
+      <div>${groups.join('')}</div>
+    </details>`,
+    'Print',
+    () => {
+      if (+from.value >= +until.value) return false;
+      const compact = new Set($$('#compactBlocks input:checked').map((input) => input.value));
+      modal.close();
+      printPlan(weekOverviewHTML(+from.value, +until.value, compact));
+      return false;
+    }
+  );
+  const from = $('#printFrom'), until = $('#printUntil');
+  from.value = '480';
+  until.value = '1320';
+  const blocks = new Map(plan.blocks.map((b) => [b.id, b]));
+  function showCount() {
+    $('#compactBlocks summary span').textContent = '(' + $$('#compactBlocks input:checked').length + ')';
+  }
+  function updateHours() {
+    if (+until.value <= +from.value) until.value = String(+from.value + STEP);
+    for (const option of until.options) option.disabled = +option.value <= +from.value;
+    for (const input of $$('#compactBlocks input')) {
+      const b = blocks.get(input.value);
+      if (!input.dataset.manual)
+        input.checked = !b.allDay && (b.end <= +from.value || b.start >= +until.value);
+    }
+    showCount();
+  }
+  $('#compactBlocks').onchange = (e) => {
+    e.target.dataset.manual = 'true';
+    showCount();
+  };
+  from.onchange = until.onchange = updateHours;
+  updateHours();
+}
+function choosePrintDays() {
+  const selected = () => $$('#printDays input:checked').map((input) => +input.value);
+  dialog(
+    'Print days (A5)',
+    `<p>Choose dates to print side by side, two A5 days per landscape A4 sheet.</p>
+    <label class="inline"><input type="checkbox" id="allPrintDays">Select all days</label>
+    <div id="printDays">${plan.daily.map((_, day) =>
+      `<label class="inline"><input type="checkbox" value="${day}">${dayLabel(day)}</label>`
+    ).join('')}</div>`,
+    'Print',
+    () => {
+      const days = selected();
+      if (!days.length) return false;
+      modal.close();
+      printPlan(daySheetsHTML(days));
+      return false;
+    }
+  );
+  const all = $('#allPrintDays');
+  const inputs = $$('#printDays input');
+  function update() {
+    const count = selected().length;
+    all.checked = count === inputs.length;
+    all.indeterminate = count > 0 && !all.checked;
+    $('#modal .primary').disabled = !count;
+  }
+  all.onchange = () => {
+    for (const input of inputs) input.checked = all.checked;
+    update();
+  };
+  $('#printDays').onchange = update;
+  update();
+}
 function editWeek(reset = false) {
   const d = reset ? localToday() : new Date(plan.start);
   const first = new Date(plan.start).getUTCDay();

@@ -1126,6 +1126,33 @@ dialog label.inline {
   font-size: 14px;
   cursor: pointer;
 }
+#compactBlocks summary {
+  color: var(--dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+#compactBlocks p {
+  margin: 8px 0;
+  font-size: 13px;
+}
+#compactBlocks > div {
+  max-height: 36dvh;
+  overflow: auto;
+  border-top: 1px solid var(--rule);
+}
+#compactBlocks h3 {
+  margin: 12px 0 4px;
+}
+#compactBlocks label {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+#printDays {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 15px;
+}
 #clearBlocks {
   color: #536171;
 }
@@ -1460,13 +1487,13 @@ article .reportNote h3 {
   }
 }
 @media (max-width: 1380px) {
-  #saved span, #printDay span, #printDay svg:last-child {
+  #saved span, #printMenu span, #printMenu svg:last-child {
     display: none;
   }
   .actions {
     gap: 6px;
   }
-  #printDay {
+  #printMenu {
     padding: 0 10px;
   }
 }
@@ -1620,7 +1647,7 @@ article .reportNote h3 {
     gap: 4px;
     font-size: 13px;
   }
-  #printDay {
+  #printMenu {
     padding-inline: 7px;
   }
   #range {
@@ -1645,6 +1672,10 @@ article .reportNote h3 {
 @media print {
   @page {
     margin: 15mm;
+  }
+  @page planner {
+    size: A4 landscape;
+    margin: 8mm;
   }
   :root,
   body {
@@ -1683,5 +1714,155 @@ article .reportNote h3 {
   #paper h1 {
     font-size: 24px;
     margin-bottom: 10px;
+  }
+  .daySheet,
+  .weekOverview {
+    page: planner;
+  }
+  /* Let long days continue vertically without moving the center cut line. */
+  .daySheet,
+  .weekOverview table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    overflow-wrap: anywhere;
+  }
+  .daySheet {
+    display: table;
+    height: 192mm;
+  }
+  .daySheet + .daySheet {
+    break-before: page;
+  }
+  .daySheet > div {
+    display: table-cell;
+    vertical-align: top;
+    width: 50%;
+    padding-right: 8mm;
+  }
+  .daySheet > div + div {
+    border-left: 1px dashed #aeb9c3;
+    padding: 0 0 0 8mm;
+  }
+  .daySheet .summary {
+    gap: 2px 12px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .daySheet .summary h2 {
+    width: 100%;
+    font-size: 15pt;
+  }
+  .daySheet .panel,
+  .daySheet .info,
+  .daySheet .summary span,
+  .daySheet .rich {
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+  .daySheet .dayReport {
+    margin: 0;
+  }
+  .daySheet article {
+    margin: 6px 0;
+    padding: 5px 9px;
+  }
+  .daySheet .info {
+    gap: 2px 10px;
+    margin-bottom: 1px;
+  }
+  .daySheet h3 {
+    font-size: 10pt;
+    margin-bottom: 0;
+  }
+  .daySheet .reportNote,
+  .daySheet .rich :is(ul, ol, li) {
+    margin-top: 4px;
+  }
+  .weekHeading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    color: var(--dark);
+  }
+  .weekHeading h1 {
+    color: var(--text);
+  }
+  .weekOverview table {
+    height: 175mm;
+  }
+  .weekOverview th,
+  .weekOverview td {
+    border-inline: 1px solid #ccd5de;
+    vertical-align: top;
+    padding: 0;
+  }
+  .weekOverview thead th {
+    height: 10mm;
+    border-block: 1px solid #ccd5de;
+    background: var(--light);
+    color: var(--dark);
+    padding: 3px;
+    font-size: 10pt;
+  }
+  .weekOverview thead th:first-child {
+    width: 18mm;
+  }
+  .weekOverview thead span {
+    display: block;
+    font-size: 8pt;
+    font-weight: 500;
+  }
+  .weekOverview tbody {
+    border-bottom: 1px solid #ccd5de;
+  }
+  .weekOverview tbody th {
+    color: #536171;
+    font-size: 7.5pt;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+  .weekOverview .ruled > * {
+    border-top: 1px solid #ccd5de;
+  }
+  .weekOverview .focus {
+    height: var(--slot);
+  }
+  .weekOverview .outside {
+    height: 2mm;
+    background: #f6f8fa;
+  }
+  .weekOverview .outside th {
+    padding-top: 3px;
+  }
+  .weekOverview td[style],
+  .weekOverview article[style] {
+    background: var(--wash);
+    border-left: 3px solid var(--color);
+    border-block: 1px solid white;
+  }
+  .weekOverview article {
+    break-inside: avoid;
+    padding: 2px 4px;
+    color: var(--ink);
+    font-size: 7pt;
+    line-height: 1.16;
+  }
+  .weekOverview article strong {
+    color: var(--text);
+    font-size: 8pt;
+  }
+  .weekOverview article:not(.compact) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 2px;
+  }
+  .weekOverview article:not(.compact) strong {
+    width: 100%;
   }
 }

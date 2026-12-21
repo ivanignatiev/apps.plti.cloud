@@ -10,7 +10,7 @@ The first visit opens an editable example for the current week. Choose **File â†
 - Add or remove repeat days. Keep separate completion states and meeting notes.
 - Format descriptions and weekly or daily notes with lists, links and checklists.
 - Create categories directly from a block. Hover over the color bar for hours or expand **Categories** for the full list.
-- Print a day or the weekly report.
+- Print a time-aligned week with adjustable focus hours, two A5 days per A4 sheet, a full-page day or the detailed weekly report.
 - Clear all blocks while keeping the dates, notes and categories for the current week.
 
 **Keep a file backup.** Week saves all open plans to browser storage where available. Local file storage depends on the browser, profile and file location. Use **File â†’ Save** to download the active week. Save each changed week separately. Files contain plain text, including your notes. This development build uses version 3 plans and leaves older browser data untouched.

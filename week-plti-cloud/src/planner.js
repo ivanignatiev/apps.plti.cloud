@@ -9,7 +9,7 @@ function render() {
   $('#plannerTab').setAttribute('aria-pressed', !reporting);
   $('#reportTab').setAttribute('aria-pressed', reporting);
   $('#planner').hidden = $('#add').hidden = reporting;
-  $('#report').hidden = $('#printWeek').hidden = !reporting;
+  $('#report').hidden = $('#printReport').hidden = !reporting;
   if (reporting) $('#report').innerHTML = reportHTML();
   else {
     calendar();
@@ -459,11 +459,82 @@ function reportHTML(single = null) {
   }
   return html;
 }
-function preparePaper(day = null) {
-  $('#paper').innerHTML =
-    (day === null ? '<h1>Week ' + plan.number + ' · ' + weekRange() + '</h1>' : '') + reportHTML(day);
+function weekHeading() {
+  return `<h1>Week ${plan.number} · ${weekRange()}</h1>`;
 }
-function printPlan(day = null) {
-  preparePaper(day);
+function weeklyReportHTML() {
+  return weekHeading() + reportHTML();
+}
+function weekOverviewHTML(from, until, compact) {
+  // Share quarter-hour rows across all days. Outside the focus range, keep
+  // only times where an event starts, so empty hours take no space.
+  const starts = new Set();
+  for (let m = from; m < until; m += STEP) starts.add(m);
+  for (const b of plan.blocks) if (!b.allDay) starts.add(b.start);
+  const rows = [...starts].sort((a, b) => a - b);
+  if (plan.blocks.some((b) => b.allDay)) rows.unshift(null);
+  const headings = plan.daily.map((_, day) =>
+    `<th>${dayName(day)}<span>${brief(dateAt(day))}</span></th>`
+  );
+  const columns = plan.daily.map((_, day) => {
+    const groups = new Map();
+    for (const b of dayBlocks(day)) {
+      if (!groups.has(b.start)) groups.set(b.start, []);
+      groups.get(b.start).push(b);
+    }
+    const cells = [];
+    for (let i = 0; i < rows.length; i++) {
+      const blocks = groups.get(rows[i]);
+      if (!blocks) {
+        cells[i] = '<td></td>';
+        continue;
+      }
+      // Stack simultaneous starts. Stop the cell at the next event in
+      // this column so even overlapping blocks start on the right row.
+      let end = 0;
+      const single = blocks.length === 1;
+      const cellStyle = single ? `style="${tint(categoryAt(blocks[0].category).color)}"` : '';
+      const events = blocks.map((b) => {
+        const short = compact.has(b.id);
+        const c = categoryAt(b.category);
+        const style = single ? '' : `style="${tint(c.color)}"`;
+        if (!b.allDay) end = Math.max(end, short ? Math.min(b.end, b.start + 30) : b.end);
+        const hours = b.allDay ? '' : `<b>${compactTime(b)}</b> `;
+        return `<article class="${short ? 'compact' : ''}" ${style}>
+          ${hours}${short ? '' : `<span>${esc(c.name)}</span> `}<strong>${b.done ? '✓' : '□'} ${esc(b.title)}</strong>
+        </article>`;
+      });
+      let next = i + 1;
+      while (next < rows.length && rows[next] < end && !groups.has(rows[next])) next++;
+      cells[i] = `<td rowspan="${next - i}" ${cellStyle}>${events.join('')}</td>`;
+      i = next - 1;
+    }
+    return cells;
+  });
+  const body = rows.map((m, i) => {
+    const focus = m !== null && m >= from && m < until;
+    const label = m === null ? 'All day' : !focus || m === from || m % 60 === 0 ? time(m) : '';
+    const cells = columns.map((col) => col[i] || '').join('');
+    return `<tr class="${focus ? 'focus' : 'outside'}${label ? ' ruled' : ''}">
+      <th>${label}</th>${cells}</tr>`;
+  });
+  // Give the focus range a minimum share of the sheet. The table shares
+  // remaining space between rows after accounting for their contents.
+  const slot = Math.min(6, 64 * STEP / (until - from));
+  return `<div class="weekOverview" style="--slot:${slot}mm">
+    <div class="weekHeading">${weekHeading()}<span>${time(from)} – ${time(until)}</span></div>
+    <table><thead><tr><th>Time</th>${headings.join('')}</tr></thead>
+    <tbody>${body.join('')}</tbody></table></div>`;
+}
+function daySheetsHTML(days) {
+  let html = '';
+  for (let i = 0; i < days.length; i += 2) {
+    const right = i + 1 < days.length ? reportHTML(days[i + 1]) : '';
+    html += `<div class="daySheet"><div>${reportHTML(days[i])}</div><div>${right}</div></div>`;
+  }
+  return html;
+}
+function printPlan(html) {
+  $('#paper').innerHTML = html;
   window.print();
 }

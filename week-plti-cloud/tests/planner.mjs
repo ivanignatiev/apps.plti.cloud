@@ -14,10 +14,11 @@ const run = new Function(
   'NodeFilter',
   'getSelection',
   'innerWidth',
+  'innerHeight',
   'setTimeout',
   'clearTimeout',
   match[1] +
-    '\nreturn {get plan(){return plan},$, $$,validate,reportHTML,editBlock,editCategories,editWeek,layout,time,printPlan,weekNumber,autoLink,download,loadFile,sanitize};'
+    '\nreturn {get plan(){return plan},$, $$,validate,reportHTML,editBlock,editCategories,editWeek,layout,time,weekNumber,autoLink,download,loadFile,sanitize};'
 );
 function launch() {
   document.open();
@@ -29,6 +30,7 @@ function launch() {
     NodeFilter,
     () => env.getSelection(),
     1440,
+    900,
     env.setTimeout.bind(env),
     env.clearTimeout.bind(env)
   );
@@ -169,14 +171,101 @@ for (const s of [
   'Make agenda',
 ])
   assert.ok($('#report').textContent.includes(s), s);
-let printed = false;
-env.print = () => (printed = true);
-app.printPlan(2);
-assert.ok(printed);
+let printCount = 0;
+env.print = () => {
+  assert.ok(!$('#modal').open);
+  env.dispatchEvent(new env.Event('beforeprint'));
+  printCount++;
+};
+function printOption(label) {
+  $('#printMenu').click();
+  $$('#menu button').find((button) => button.textContent === label).click();
+}
+printOption('Tuesday, Dec 30');
+assert.equal(printCount, 1);
 assert.equal($$('#paper article').length, 2);
 assert.ok($('#paper').textContent.indexOf('Daily review') < $('#paper').textContent.indexOf('Late call'));
 assert.ok(!$('#paper').textContent.includes('Key decisions'));
 assert.match($('#paper').textContent, /Bring handouts/);
+env.dispatchEvent(new env.Event('afterprint'));
+assert.equal($('#paper').innerHTML, '');
+
+printOption('Print days (A5)…');
+assert.ok($('#modal .primary').disabled);
+const dates = $$('#printDays input');
+assert.equal(dates.length, 7);
+for (const day of [6, 2, 4]) dates[day].click();
+assert.ok($('#allPrintDays').indeterminate);
+assert.ok(!$('#modal .primary').disabled);
+submit();
+assert.equal(printCount, 2);
+assert.deepEqual($$('.daySheet h2').map((h) => h.textContent), [
+  'Tuesday, Dec 30, 2025', 'Thursday, Jan 1, 2026', 'Saturday, Jan 3, 2026',
+]);
+assert.equal($$('.daySheet').length, 2);
+assert.equal($$('.daySheet')[1].lastElementChild.textContent, '');
+assert.match($('.daySheet').textContent, /Key decisions/);
+assert.match($('.daySheet').textContent, /example.com\/notes/);
+assert.doesNotMatch($('#paper').textContent, /Weekly goals/);
+
+printOption('Print days (A5)…');
+$('#allPrintDays').click();
+assert.equal($$('#printDays input:checked').length, 7);
+$('#allPrintDays').click();
+assert.ok($('#modal .primary').disabled);
+$('#allPrintDays').click();
+submit();
+assert.equal($$('.daySheet').length, 4);
+assert.equal($$('.daySheet h2').length, 7);
+
+printOption('Print week…');
+assert.equal($('#printFrom').value, '480');
+assert.equal($('#printUntil').value, '1320');
+assert.equal($$('#compactBlocks input:checked').length, 1);
+assert.match($('#compactBlocks input:checked').parentElement.textContent, /Late call/);
+submit();
+assert.equal(printCount, 4);
+assert.match($('#paper h1').textContent, /Week 44 · Dec 28, 2025 – Jan 3, 2026/);
+assert.equal($$('.weekOverview thead th').length, 8);
+assert.equal($$('.weekOverview .focus').length, 56);
+assert.equal($$('.weekOverview article').length, 3);
+const reviews = $$('.weekOverview .focus')[0];
+assert.equal(reviews.querySelector('th').textContent, '8:00 AM');
+assert.equal(reviews.querySelectorAll('article').length, 2);
+assert.equal(reviews.querySelector('article').parentElement.getAttribute('rowspan'), '6');
+assert.match(reviews.textContent, /✓ Daily review/);
+assert.match($('.weekOverview .outside .compact').textContent, /11:45pm–12:00am □ Late call/);
+assert.doesNotMatch($('#paper').textContent, /Key decisions/);
+
+// Manual choices apply to one occurrence and survive changes to the focus hours.
+printOption('Print week…');
+const [firstReview, lateCall, secondReview] = $$('#compactBlocks input');
+firstReview.click();
+lateCall.click();
+change($('#printFrom'), '570');
+assert.ok(secondReview.checked);
+change($('#printFrom'), '555');
+assert.ok(!secondReview.checked);
+assert.ok(firstReview.checked && !lateCall.checked);
+change($('#printFrom'), '465');
+change($('#printUntil'), '570');
+submit();
+assert.equal($$('.weekOverview .focus').length, 7);
+assert.equal($$('.weekOverview .compact').length, 1);
+assert.equal($('.weekOverview .compact').parentElement.getAttribute('rowspan'), '2');
+assert.ok(!$('.weekOverview .compact span'));
+assert.match($('.weekOverview .outside').textContent, /Late call/);
+assert.equal(a.end, 570);
+printOption('Print week…');
+change($('#printFrom'), '1425');
+assert.equal($('#printUntil').value, '1440');
+assert.ok($('#printUntil option[value="1425"]').disabled);
+$('#modal .cancel').click();
+assert.equal(printCount, 5);
+$('#printReport').click();
+assert.match($('#paper').textContent, /Weekly goals/);
+assert.equal($$('#paper .dayReport').length, 7);
+env.dispatchEvent(new env.Event('afterprint'));
 roundTrip();
 
 const bad = { ...app.plan, blocks: [{ ...a, end: 576 }] };
@@ -350,6 +439,25 @@ assert.equal(app.plan.start, backup.start);
 assert.equal(app.plan.number, backup.number);
 assert.ok($('#clearBlocks').disabled);
 roundTrip();
+printOption('Print week…');
+assert.ok($('#compactBlocks').hidden);
+submit();
+assert.equal($$('.weekOverview .focus').length, 56);
+assert.equal($$('.weekOverview article').length, 0);
+
+// Equal starts stack, and a later overlapping event still gets its own row.
+for (const [id, start] of [['one', 480], ['two', 480], ['three', 495]]) {
+  app.plan.blocks.push({ ...second, id, day: 0, start, end: 555, title: id });
+}
+printOption('Print week…');
+submit();
+const [atEight, atQuarterPast] = $$('.weekOverview .focus');
+assert.equal(atEight.querySelectorAll('td:first-of-type article').length, 2);
+assert.equal(atEight.querySelector('td').getAttribute('rowspan'), '1');
+assert.match(atQuarterPast.querySelector('td').textContent, /three/);
+assert.equal(atQuarterPast.querySelector('td').getAttribute('rowspan'), '4');
+app.plan.blocks.length = 0;
+env.dispatchEvent(new env.Event('afterprint'));
 const empty = $('.column');
 empty.getBoundingClientRect = () => ({ top: 0, height: 1050 });
 empty.setPointerCapture = () => {};
@@ -423,6 +531,11 @@ assert.ok(!$('#breakdown').hidden);
 assert.match(app.reportHTML(), /2 all-day blocks/);
 assert.match(app.reportHTML(1), /All day/);
 assert.match(app.reportHTML(), /1 of 3 done/);
+printOption('Print week…');
+submit();
+assert.equal($('.weekOverview tbody th').textContent, 'All day');
+assert.match($$('.weekOverview td')[1].textContent, /Arts & culture ✓ Festival/);
+env.dispatchEvent(new env.Event('afterprint'));
 for (const block of [festival, repeat]) {
   assert.deepEqual([block.allDay, block.start, block.end], [true, null, null]);
   for (const invalid of [{ start: 540 }, { end: 555 }, { allDay: false }, { allDay: null }])
