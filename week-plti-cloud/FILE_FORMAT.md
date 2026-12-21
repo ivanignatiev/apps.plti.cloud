@@ -1,6 +1,6 @@
 # Week plan format, version 3
 
-A plan is a UTF-8 JSON object representing one seven-day period. **Save** downloads `week-YYYY-MM-DD-week-N.json`. The filename is informational. The browser stores the same object as compact JSON under `weekflow.plan.v3`.
+A plan is a UTF-8 JSON object representing one seven-day period. **Save** downloads `week-YYYY-MM-DD-week-N.json`. The filename is informational. Browser storage under `weekflow.plan.v3` accepts a single plan as before. For multiple plans or a named file it stores `{"workspace":1,"active":0,"files":[{"name":"…","plan":…}]}` with a zero-based active index. The app validates each plan on restore and writes both sides of a move together. Exports contain only the active plan.
 
 ## Example
 
@@ -101,11 +101,11 @@ Rich text is a JSON string containing an HTML fragment. Escape literal markup as
 - Links use `a` with an HTTP, HTTPS or mailto `href`. Web addresses beginning with `www.` get an HTTPS prefix. The importer sets `target="_blank"` and `rel="noopener noreferrer"`.
 - Some browser-generated spans are normalized to bold, italic or underlined text. Scripts, styles, embedded resources and event attributes are excluded. Rich text may change representation during normalization.
 
-Unknown object properties are discarded on import. Invalid required data or unsupported versions are rejected before replacing the current plan. The file contains no credentials, encryption or external attachments supplied by the app. Treat its contents as private.
+Unknown object properties are discarded on import. Invalid required data or unsupported versions are rejected before opening a tab. The file contains no credentials, encryption or external attachments supplied by the app. Treat its contents as private.
 
 ## Version 3 behavior
 
-The app reads only `weekflow.plan.v3` and leaves older storage keys untouched. All-day blocks count toward completion and appear before timed blocks in reports. Only timed blocks contribute to scheduled hours. Dragging changes one occurrence and preserves its ID, category, notes and completion state. Editing repeat days preserves the IDs and notes of retained occurrences. New days get new IDs, empty occurrence notes and Planned status. The last occurrence in a group becomes a single block with a null series.
+The app reads only `weekflow.plan.v3` and leaves older storage keys untouched. All-day blocks count toward completion and appear before timed blocks in reports. Only timed blocks contribute to scheduled hours. Dragging within a week changes one occurrence and preserves its ID, category, notes and completion state. Across weeks, conflicting IDs are regenerated and category indices are mapped by name and color. A moved series gets a new series ID. Editing repeat days preserves the IDs and notes of retained occurrences. New days get new IDs, empty occurrence notes and Planned status. The last occurrence in a group becomes a single block with a null series.
 
 ## Maintenance
 

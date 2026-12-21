@@ -451,3 +451,6 @@ dialog .rich{padding:12px!important;min-height:110px!important;max-height:230px;
 #printRoadmap.compact .badge{margin:0}
 #printRoadmap.compact .printGoal+.printGoal{margin-top:.35em}
 #printRoadmap.compact .printGoal small{display:inline-flex;vertical-align:middle;max-width:calc(100% - .4em);margin:0 0 0 .4em}
+.fileDragging #fileTabs { position:sticky; top:0; z-index:5 }
+#moveSummary,#promptBox p { overflow-wrap:anywhere }
+.annualCell .targetRow[draggable=true], .sideItem[draggable=true] { cursor:grab }

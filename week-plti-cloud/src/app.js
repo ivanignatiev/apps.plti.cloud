@@ -7,7 +7,7 @@ function notify(message) {
 }
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
+    workspace.save();
     $('#saved').innerHTML = icon('checked', 16) + '<span>Saved locally</span>';
     $('#saved').title = 'Saved locally';
     $('#saved').classList.remove('warning');
@@ -17,7 +17,7 @@ function persist() {
     $('#saved').classList.add('warning');
   }
 }
-function replacePlan(next) {
+function showPlan(next) {
   plan = next;
   noteDay = -1;
   reporting = false;
@@ -35,32 +35,11 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 async function loadFile() {
-  const file = $('#upload').files[0];
-  if (!file) return;
-  $('#upload').value = '';
-  try {
-    const next = validate(JSON.parse(await file.text()));
-    dialog(
-      'Load week ' + next.number + '?',
-      `<p>Replace your current week with ` +
-        esc(file.name) +
-        `? The file contains ` +
-        next.blocks.length +
-        ` blocks starting ` +
-        next.start +
-        `.</p>`,
-      'Load week',
-      () => {
-        replacePlan(next);
-        notify('Week loaded');
-      },
-      '<button type="button" class="saveCopy">Save current</button>'
-    );
-    $('.saveCopy').onclick = download;
-  } catch {
+  const rejected = await workspace.open($('#upload'));
+  if (rejected.length) {
     dialog(
       'Unable to load week',
-      '<p>Choose a valid Week JSON file. Your current plan is unchanged.</p>',
+      '<p>Choose valid Week JSON files. Skipped ' + esc(rejected.join(', ')) + '.</p>',
       'OK',
       () => {}
     );
@@ -172,14 +151,11 @@ for (const hours of [12, 24])
     persist();
     render();
   };
-let plan;
-try {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  plan = stored ? validate(JSON.parse(stored)) : example();
-  persist();
-} catch {
-  plan = example();
-  $('#saved').textContent = 'Local state unavailable';
-  notify('Could not read local storage. Use Save for a file backup.');
-}
+const workspace = createWorkspace(
+  STORAGE_KEY, validate, (week) => 'Week ' + week.number + ' · ' + week.start, showPlan,
+  (name, close) => dialog('Close week?', '<p>Remove “' + esc(name) +
+    '” from local storage? Save a copy first to keep changes. Downloaded files are unaffected.</p>', 'Close week', close)
+);
+let plan = workspace.restore();
+persist();
 render();

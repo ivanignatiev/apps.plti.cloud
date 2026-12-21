@@ -1,6 +1,6 @@
 # Roadmap backup format, version 4
 
-Roadmap stores one calendar year in a UTF-8 JSON object. The exported filename defaults to `Roadmap-YYYY.json`. The app uses the same object in browser storage under `yearline.v4`. A filename carries no data.
+Roadmap stores one calendar year in a UTF-8 JSON object. The exported filename defaults to `Roadmap-YYYY.json`. Browser storage under `yearline.v4` accepts a single plan as before. For multiple plans or a named file it stores `{"workspace":1,"active":0,"files":[{"name":"…","plan":…}]}` with a zero-based active index. The app validates each plan on restore and writes both sides of a move together. Exports contain only the active plan. A filename carries no data.
 
 [roadmap.schema.json](roadmap.schema.json) is the structural specification and is embedded in the application at build time. Fields are required unless marked optional. Additional fields are rejected. Object key order and indentation have no meaning.
 
@@ -80,7 +80,7 @@ The containing stream and the month locate a comment. A cell may contain any num
 
 Cells display comments, key dates and goals in that order. Each group sorts by its own reference, ignoring case and comparing digit sequences numerically. Unreferenced entries follow referenced entries. Unreferenced comments retain array order and unreferenced key dates sort chronologically. An omitted or null yearGoalId means no link.
 
-Stream, goal, key date and comment IDs share a single namespace. Each ID must be unique in the file and contain 1–80 ASCII letters, digits, hyphens or underscores. Annual goals must have a null yearGoalId. A monthly goal, key date or comment can only link to an annual goal in the same stream. The importer checks uniqueness and references after schema validation and before replacing state.
+Stream, goal, key date and comment IDs share a single namespace. Each ID must be unique in the file and contain 1–80 ASCII letters, digits, hyphens or underscores. Annual goals must have a null yearGoalId. A monthly goal, key date or comment can only link to an annual goal in the same stream. The importer checks uniqueness and references before opening a tab. Across files, conflicting IDs are regenerated and links within the moved group follow the new IDs. Conflicting references receive the next available annual or monthly code.
 
 The containing stream defines ownership. A move across streams removes old links, including incoming links to an annual goal. Deleting a stream removes its goals, dates and comments. Deleting a year goal clears incoming links and retains the linked items and their references. A change to a monthly goal or subtask never changes its parent's status.
 

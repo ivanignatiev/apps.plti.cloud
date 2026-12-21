@@ -9,11 +9,14 @@ def read(path):
     return path.read_text(encoding="utf-8").rstrip()
 
 
-def build(root, domain, script=""):
+def build(root, domain, script="", *, workspace=False):
     src = root / "src"
     page = read(src / "template.html")
     footer = read(shared / "footer.html").replace("{{domain}}", domain)
     styles = read(src / "style.css") + "\n" + read(shared / "footer.css")
+    if workspace:
+        styles += "\n" + read(shared / "workspace.css")
+        script = read(shared / "workspace.js") + "\n" + script
     notices = [read(shared.parent / "LICENSE")]
     for name in ("week", "roadmap"):
         marker = f"<!-- {name.upper()} ICON -->"

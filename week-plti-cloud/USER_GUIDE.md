@@ -3,13 +3,23 @@
 ## Start a week
 
 1. Run `npm run build`, then open `dist/index.html` in a browser. On first use, the calendar shows an example of a planned week.
-2. Select **File → New week**. Use **Save current** if you want to keep a copy of the active plan.
+2. Select **File → New week**.
 3. Choose the first weekday and date. Monday is the default. Changing the weekday picks the nearest matching date. Choosing a date updates the weekday and suggests its ISO week number. Enter your own number from 1 to 53 if needed.
-4. Select **Start blank week**. This clears all blocks, weekly notes and daily notes. The default color categories return and your clock preference stays the same.
+4. Select **Start blank week**. The new week opens in another tab with default categories and the same clock preference. Your previous week stays open.
 
 Click the **Week** number above the calendar to adjust dates without clearing your work. The seven columns stay in order, so a block in the first column stays in the first column even if you change the starting weekday.
 
 To start the schedule over for the same dates, choose **File → Clear blocks**. Use **Save current** to download a copy if needed, then confirm **Clear blocks**. This removes every block, including its description and occurrence notes. The week number, dates, daily and weekly notes, categories and clock preference stay in place.
+
+## Move blocks between weeks
+
+Choose **File → Load files…** and select one or more Week JSON files. Each valid file opens in its own tab. You can also load another file later. Select a tab to switch weeks.
+
+Drag a block onto a different tab, or open the block and select **Save & move…**. This button saves your edits before opening the move dialog. Pick a destination week and day, then select **Move block**. The app opens the destination week.
+
+- A single occurrence moves independently. Its default day matches the original weekday, even if the two weeks start on different days.
+- Select **Move all occurrences** to keep a repeating series together on the same weekdays. Each occurrence keeps its time, description, notes and completion status.
+- Week matches categories by name and color and adds missing ones. If the destination would exceed 24 categories, the move stops. Free space there or choose another week.
 
 ## Block time
 
@@ -64,11 +74,10 @@ Click the pencil beside **Categories**. Click a color to change it, edit its lab
 
 This development build opens version 3 plans only. Earlier plans in browser storage remain untouched.
 
-**Saved locally** means the browser accepted the current plan in local storage. Private browsing, clearing site data, renaming or moving the HTML file, and switching browser profiles can affect this storage. Use one tab at a time to avoid overwriting changes.
+**Saved locally** means the browser accepted all open weeks and the active tab in local storage. Private browsing, clearing site data, renaming or moving the HTML file, and switching browser profiles can affect this storage. Keep the app in one browser tab and use its file tabs to switch weeks.
 
-1. Choose **File → Save** to download a complete `.json` file. Keep this file somewhere private. It is unencrypted.
-2. Choose **File → New week** to start over, or **File → Load** to select an existing file.
-3. Review the date and block count before confirming **Load week**. This replaces the active plan. You can save the current one first.
-4. To reuse a saved plan for a different week, load it, click the week number and adjust the date. Save a new copy.
+1. Choose **File → Save** to download the active week as an unencrypted `.json` file. After a move, save both changed weeks. The original files on disk stay unchanged.
+2. Use **×** on a tab to close it. Confirming removes that week from browser storage. At least one week stays open.
+3. To reuse a saved plan for a different week, load it, click the week number and adjust the date. Save a new copy.
 
 If storage is unavailable or full, keep the page open and use **File → Save** before closing it. An invalid file will leave your current plan unchanged.

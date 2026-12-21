@@ -1,0 +1,52 @@
+#fileTabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  flex: none;
+  padding: 8px var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: white;
+  border-bottom: 1px solid #e1e6eb;
+}
+.fileTab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: #586372;
+  background: #f3f5f7;
+  border-radius: 8px;
+}
+.fileTab:has([aria-pressed=true]), .fileTab:has(.fileDrop) {
+  color: var(--dark);
+  background: color-mix(in srgb, var(--dark) 9%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dark) 28%, white);
+}
+.fileTab:has(.fileDrop) { outline: 2px dashed var(--dark) }
+.fileTab button {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.fileTab button:hover { background: #1520340a }
+.fileTab span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: min(250px, 55vw);
+}
+.fileTab [data-close] { width: 30px; padding: 0 }
+.fileTab [aria-pressed=true] { font-weight: 650 }
+#storageWarning {
+  padding: 8px var(--gutter);
+  background: #fff3da;
+  color: #854010;
+  font-size: 13px;
+}
+@media print {
+  #storageWarning, #fileTabs { display: none !important }
+}
+#move { color: var(--dark); padding: 6px; white-space: nowrap }
+dialog footer:has(#move) { flex-wrap: wrap }

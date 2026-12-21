@@ -39,24 +39,23 @@ function editWeek(reset = false) {
       `"></label>
     <p>` +
       (reset
-        ? 'Starting a blank week clears all blocks and notes. The default categories will return. Your time format will stay.'
+        ? 'The new week opens in a separate tab with default categories and your current time format.'
         : 'Changing dates moves your blocks and notes with their columns.') +
       '</p>',
     reset ? 'Start blank week' : 'Apply',
     () => {
       const date = $('#start').value,
         number = +$('#number').value;
-      if (reset) replacePlan(blank(date, number, plan.hour12));
+      if (reset) workspace.create(blank(date, number, plan.hour12));
       else {
         plan.start = date;
         plan.number = number;
+        workspace.draw();
         persist();
         render();
       }
-    },
-    reset ? '<button type="button" class="saveCopy" data-icon="download">Save current</button>' : ''
+    }
   );
-  if (reset) $('.saveCopy').onclick = download;
   $('#first').value = String(first);
   $('#first').onchange = () => {
     const date = new Date($('#start').value || iso(start));
@@ -372,6 +371,7 @@ function editBlock(b = null, selection = {}) {
   );
   editor($('#instanceEditor'), notes, 'Instance notes', 'Only for this occurrence…', (v) => (notes = v));
 
+  if (b) addMoveButton(() => moveBlock(b));
   const repeat = $('#repeat'),
     inputs = $$('#repeatDays input');
   repeat.checked = otherDays.size > 0;
@@ -386,6 +386,7 @@ function editBlock(b = null, selection = {}) {
     if ($('#applyRow').hidden) $('#all').checked = false;
     $('#instance').hidden = !dates.includes(source) || (!repeat.checked && !notes);
     $('#done').disabled = !dates.includes(source);
+    if ($('#move')) $('#move').disabled = $('#done').disabled;
     // New blocks always include the day chosen in the Day field.
     for (const d of days) {
       inputs[d].disabled = (!otherDays.size && d === source) || (dates.length === 1 && dates[0] === d);
@@ -443,4 +444,61 @@ function editBlock(b = null, selection = {}) {
         }
       );
     };
+}
+
+function moveBlock(block, index) {
+  const group = block.series ? plan.blocks.filter((b) => b.series === block.series) : [block];
+  dialog(
+    'Move block',
+    '<p>' + esc(block.title) + ' · ' + rangeText(block) + '</p>' + workspace.destination() +
+      (group.length > 1 ? `<label class="inline"><input type="checkbox" id="moveSeries">Move all ${group.length} occurrences on their weekdays</label>` : '') +
+      '<label>Day<select id="moveDay"></select></label><p id="moveWarning" role="status" hidden></p>',
+    'Move block',
+    () => {
+      const target = workspace.target;
+      const all = $('#moveSeries')?.checked;
+      const moving = all ? group : [block];
+      const categories = [...target.categories];
+      const series = all ? uid() : null;
+      const copies = moving.map((b) => {
+        let category = null;
+        if (b.category !== null) {
+          const c = plan.categories[b.category];
+          category = categories.findIndex((other) => other.name === c.name && other.color.toLowerCase() === c.color.toLowerCase());
+          if (category < 0) category = categories.push({ ...c }) - 1;
+        }
+        const id = target.blocks.some((other) => other.id === b.id) ? uid() : b.id;
+        const day = all ? matchingDay(b) : +$('#moveDay').value;
+        return { ...b, day, category, id, series };
+      });
+      if (categories.length > MAX_CATEGORIES) {
+        $('#moveWarning').textContent = 'No room for new categories. Free a category in the destination week or choose another week.';
+        $('#moveWarning').hidden = false;
+        return false;
+      }
+      target.categories = categories;
+      target.blocks.push(...copies);
+      plan.blocks = plan.blocks.filter((b) => !moving.includes(b));
+      if (!all && group.length === 2) group.find((b) => b !== block).series = null;
+      workspace.select(+$('#moveFile').value);
+      const moved = copies[moving.indexOf(block)];
+      $(`.block[data-id="${moved.id}"]`)?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+      notify((all ? 'Series moved · ' : 'Block moved · ') + dayLabel(moved.day));
+    }
+  );
+  function matchingDay(b) {
+    return (dateAt(b.day).getUTCDay() - new Date(workspace.target.start).getUTCDay() + 7) % 7;
+  }
+  function refresh() {
+    const days = $('#moveDay');
+    days.innerHTML = workspace.target.daily.map((_, i) => {
+      const date = dayOf(workspace.target.start, i);
+      return `<option value="${i}">${weekdays[date.getUTCDay()]}, ${brief(date)}</option>`;
+    }).join('');
+    days.value = String(matchingDay(block));
+    days.parentElement.hidden = !!$('#moveSeries')?.checked;
+    $('#moveWarning').hidden = true;
+  }
+  if ($('#moveSeries')) $('#moveSeries').onchange = refresh;
+  workspace.bindDestination(index, refresh);
 }

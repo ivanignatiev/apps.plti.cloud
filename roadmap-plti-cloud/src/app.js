@@ -9,7 +9,7 @@ const ib=(act,name,title,attrs='',size=17)=>button(act,icon(name,size),'square',
 const badge=s=>`<span class="badge" style="--c:${s.color}">${symbols.includes(s.icon)?icon(s.icon,19):esc(s.icon)}</span>`;
 const ids=(s,g)=>`data-stream="${s.id}"${g?' data-goal="'+g.id+'"':''}`;
 const views=['Roadmap','Year goals','Report'];
-let data,view=0,offset=0,drag=null,toastTimer,protectedCopy=false;
+let data,view=0,offset=0,drag=null,toastTimer;
 function toast(message){
  clearTimeout(toastTimer);
  $('#toast').textContent=message;$('#toast').hidden=false;
@@ -21,18 +21,17 @@ function saveStatus(ok){
 }
 function persist(){
  try{
-   if(protectedCopy)throw Error();
-   localStorage.setItem(key,JSON.stringify(data));saveStatus(true);
+   workspace.save();saveStatus(true);
  }catch{saveStatus(false)}
 }
-try{
- const raw=localStorage.getItem(key);
- data=raw?cleanState(validate(JSON.parse(raw))):example();
- persist();
-}catch{
- protectedCopy=true;data=blank();saveStatus(false);
- toast('Local data unavailable. Use File to export and open your plan.');
-}
+const workspace=createWorkspace(key,raw=>cleanState(validate(raw)),plan=>'Roadmap '+plan.year,
+ next=>{
+   data=next;selectedGoals.clear();view=offset=0;update();
+ },
+ (name,close)=>confirmAction('Close roadmap?',`Remove “${name}” from local storage? Export first to keep changes. Downloaded files are unaffected.`,'Close roadmap',close)
+);
+data=workspace.restore();
+persist();
 const narrowNotes=window.matchMedia('(max-width: 1000px)');
 let notesOpen=!narrowNotes.matches,notesPlan;
 narrowNotes.onchange=()=>{notesOpen=!narrowNotes.matches;layoutNotes();if(!view)window.onresize()};
@@ -137,6 +136,7 @@ function commentsFor(s,month,printing=false){
  }).join('');
 }
 function bindItemForm(s,item,group,select){
+ if(item)addMoveButton(()=>moveRoadmapItem(stream(select.value),group,item));
  const link=bindYearLink(s,item);
  select.onchange=()=>link.refresh(stream(select.value));
  const isDate=group==='dates';
@@ -216,7 +216,7 @@ function sideGoals(s){
    const hidden=linked.filter(a=>data.hiddenMonths.includes(itemMonth(a))).length;
    const on=selectedGoals.get(s.id)===g.id;
    const label=count+' linked'+(hidden?' · '+hidden+' hidden':'');
-   return `<div class="sideItem ${on?'focused':''} ${g.status}">${statusButton(s,g)}
+   return `<div class="sideItem ${on?'focused':''} ${g.status}" draggable="${workspace.multiple}" ${ids(s,g)}>${statusButton(s,g)}
     ${button('align',`<span>${esc(g.title)}</span><small>${refLabel(g)}${label}</small>`,'cardBody',ids(s,g)+' aria-pressed="'+on+'" title="Highlight linked items"')}
     ${ib('editGoal','edit','Edit '+g.ref,ids(s,g),14)}</div>`;
  }).join('')}${button('newYearGoal',icon('plus',14)+'Year goal','addAnnual',ids(s))}</div>`;
@@ -278,7 +278,7 @@ function yearGoals(){
      const goals=linked.filter(a=>a.status),other=linked.length-goals.length;
      const progress=goals.length?goals.filter(a=>a.status==='done').length+' of '+goals.length+' monthly goals done':'';
      const label=[progress,other?other+' linked '+(other===1?'item':'items'):''].filter(Boolean).join(' · ')||'No items linked';
-     return `<div class="card targetRow ${g.status}">${statusButton(s,g)}
+     return `<div class="card targetRow ${g.status}" draggable="${workspace.multiple}" ${ids(s,g)}>${statusButton(s,g)}
        ${button('editGoal',`<span>${esc(g.title)}</span><small>${refLabel(g)}${g.status==='done'?'Done':'Planned'}</small>`,'cardBody',ids(s,g))}
        ${button('align',label+icon('arrowRight',15),'inspect',ids(s,g)+' title="Inspect on roadmap"')}</div>`;
    }).join('');
@@ -439,6 +439,7 @@ function streamForm(s,after){
  },s?()=>confirmAction('Delete stream?',`“${s.title}” and its ${s.goals.length} goals, ${s.dates.length} key dates and ${s.comments.length} comments will be permanently deleted.`,'Delete stream',()=>{
    data.streams.splice(data.streams.indexOf(s),1);update();
  }):null);
+ if(s)addMoveButton(()=>moveRoadmapItem(s));
  const read=bindEditor(modal),picker=bindIcon(symbols.includes(s?.icon)?s.icon:symbols[i%symbols.length]);
  const colorsInForm=$$('.palette button',modal),custom=$('[type=color]',modal);
  function refresh(){
@@ -473,6 +474,7 @@ function goalForm(s,m,g){
  },g?()=>confirmAction('Delete goal?',`“${g.title}” and its notes will be deleted.`+(isYear?' Linked items will be kept.':''),'Delete goal',()=>{
    unlink(s,g.id);s.goals.splice(s.goals.indexOf(g),1);update();
  }):null);
+ if(g)addMoveButton(()=>moveRoadmapItem(current,'goals',g));
  const read=bindEditor(modal),link=bindYearLink(s,g,isYear);
  function refresh(){
    modal.style.setProperty('--c',current.color);
@@ -528,7 +530,7 @@ function inlineEdit(b,s){
      if(!/^[1-9]\d{3}$/.test(value))return toast('Enter a four-digit year from 1000 to 9999.');
      if(setYear(data,Number(value)))toast('February 29 dates moved to February 28.');
      b.innerHTML=value+icon('edit',14);
-     updateTitle();
+     updateTitle();workspace.draw();
      for(const time of $$('time[datetime]'))time.setAttribute('datetime',value+time.getAttribute('datetime').slice(4));
    }
    persist();
@@ -593,15 +595,50 @@ function exportPlan(){
  a.download='Roadmap-'+data.year+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 $('#load').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- e.target.value='';
- try{
-   const next=cleanState(validate(JSON.parse(await file.text())));
-   confirmAction('Open roadmap?',`Replace your current roadmap with ${next.year} from “${file.name}” (${next.streams.length} streams)? Export your current plan first if you need a copy.`,'Open file',()=>{
-     data=next;selectedGoals.clear();view=offset=0;update('Roadmap opened');
-   });
- }catch(err){toast(err instanceof SyntaxError?'This file is not valid JSON.':err.message)}
+ const rejected=await workspace.open(e.target);
+ if(rejected.length)toast('Invalid Roadmap JSON. Skipped '+rejected.join(', ')+'.');
 };
+function moveRoadmapItem(from,group,item,index){
+ const label=!item?'stream':group==='dates'?'key date':group==='comments'?'comment':item.month?'monthly goal':'year goal';
+ const linked=item?.month===null?linkedItems(from,item.id):[];
+ showForm('Move '+label,`<p id="moveSummary"></p>${workspace.destination()}
+   ${item?'<label>Destination stream<select id="moveStream"></select></label>':''}
+   ${linked.length?`<label>Linked items<select id="moveLinked"><option value="all">Move all ${linked.length} with this goal</option><option value="none">Leave them here and remove their links</option></select></label>`:''}
+   <p class="warning" id="moveInfo"></p>`,
+   'Move '+label,()=>{
+     const target=workspace.target;
+     const to=item&&target.streams.find(s=>s.id===$('#moveStream').value);
+     const result=transfer(data,target,from,to,item,$('#moveLinked')?.value==='all');
+     workspace.select(+$('#moveFile').value);
+     const month=item&&itemMonth(item);
+     if(item?.month===null){view=1;render()}
+     if(month)reveal(month);
+     $('#s-'+result.stream.id)?.scrollIntoView?.({block:'nearest'});
+     const details=['Moved to '+result.stream.title];
+     if(result.stream.hidden)details.push('Hidden stream');
+     if(data.hiddenMonths.includes(month))details.push('Hidden month');
+     if(result.adjusted)details.push('Feb 29 changed to Feb 28');
+     if(result.renamed)details.push(result.renamed===1?'1 reference changed':result.renamed+' references changed');
+     toast(details.join(' · '));
+   });
+ $('#moveSummary').textContent=item?(item.title||item.text):from.title+' · All goals, dates, comments and stream notes';
+ function refresh(){
+   const target=workspace.target;
+   if(item){
+     const select=$('#moveStream');
+     select.innerHTML=target.streams.map(s=>`<option value="${s.id}">${esc(s.title)}${s.hidden?' (hidden)':''}</option>`).join('')+
+       `<option value="">New stream · ${esc(from.title)}</option>`;
+     select.value=target.streams.find(s=>s.title===from.title)?.id||'';
+   }
+   const info=[];
+   if(item?.yearGoalId)info.push('This move removes the year goal link.');
+   const moving=item?[item,...linked]:streamItems(from);
+   if(data.year!==target.year&&moving.some(x=>x.date))info.push('Key dates use the destination year. February 29 becomes February 28 when needed.');
+   if(moving.some(x=>x.ref&&usedRef(target,x.ref)))info.push('References already in use will be reassigned.');
+   $('#moveInfo').textContent=info.join(' ');
+ }
+ workspace.bindDestination(index,refresh);
+}
 function changeMonth(m){
  if(!data.hiddenMonths.includes(m)&&visible().length===1)return toast('Keep at least one month visible.');
  data.hiddenMonths=data.hiddenMonths.includes(m)?data.hiddenMonths.filter(n=>n!==m):[...data.hiddenMonths,m];
@@ -641,17 +678,18 @@ document.addEventListener('click',e=>{
  }
  case 'addDate':dateForm(s||defaultStream(),+month||initialMonth());break;
  case 'editDate':dateForm(s,null,s.dates.find(item=>item.id===b.dataset.date));break;
- case 'files':menu(b,option('export','download','Export JSON')+option('import','upload','Open JSON…')+
+ case 'files':menu(b,option('newFile','plus','New roadmap')+option('export','download','Export JSON')+option('import','upload','Open JSON files…')+
    '<hr><div class="menuTitle">Print roadmap</div>'+
    option('printA4','print','A4 landscape…')+option('printSlides','report','16:9 presentation PDF…')+
    '<p class="printHint">Includes goals and colored comments for all streams and months, even hidden ones. Choose Save as PDF in the print dialog for slides.</p><hr>'+
-   option('reset','reset','Reset all data…','red'));break;
+   option('reset','reset','Reset this roadmap…','red'));break;
  case 'printA4':case 'printSlides':
    prepareRoadmapPrint(act==='printSlides');
    window.print();break;
  case 'export':exportPlan();break;
  case 'import':$('#load').click();break;
- case 'reset':confirmAction('Reset all data?','This permanently clears all streams, key dates, goals, comments and notes. Export a copy first to keep your work.','Reset all data',()=>{data=blank(data.year);selectedGoals.clear();offset=view=0;update('Roadmap cleared')});break;
+ case 'newFile':workspace.create(blank(data.year));break;
+ case 'reset':confirmAction('Reset this roadmap?','This permanently clears all streams, key dates, goals, comments and notes in this tab. Export a copy first to keep your work.','Reset roadmap',()=>workspace.replace(blank(data.year)));break;
  case 'months':monthMenu();break;
  case 'hide':changeMonth(+month);break;
  case 'monthOption':changeMonth(+month);monthMenu();popup.dataset.open='months';break;
@@ -661,8 +699,9 @@ document.addEventListener('click',e=>{
  case 'editStream':streamForm(s);break;
  case 'streamMenu':{
    const pos=shown().indexOf(s);
-   menu(b,option('editStream','edit','Edit stream','',ids(s))+option('newYearGoal','target','Add year goal','',ids(s))+option('hideStream','hide','Hide stream','',ids(s))+'<hr>'+option('up','up','Move up','',ids(s)+(pos?'':' disabled'))+option('lower','lower','Move down','',ids(s)+(pos===shown().length-1?' disabled':'')));break;
+   menu(b,option('editStream','edit','Edit stream','',ids(s))+(workspace.multiple?option('moveStream','arrowRight','Move to file…','',ids(s)):'')+option('newYearGoal','target','Add year goal','',ids(s))+option('hideStream','hide','Hide stream','',ids(s))+'<hr>'+option('up','up','Move up','',ids(s)+(pos?'':' disabled'))+option('lower','lower','Move down','',ids(s)+(pos===shown().length-1?' disabled':'')));break;
  }
+ case 'moveStream':moveRoadmapItem(s);break;
  case 'up':case 'lower':reorder(s,data.streams.indexOf(shown()[shown().indexOf(s)+(act==='up'?-1:1)]));break;
  case 'collapseGoals':
    for(const st of shown()){st.expanded=false;selectedGoals.delete(st.id)}
@@ -699,21 +738,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideMenu();if(!$('d
 window.addEventListener('scroll',()=>{hideMenu();pinBoardHeader()},{passive:true});
 window.addEventListener('resize',pinBoardHeader);
 function clearDrag(){
- document.querySelectorAll('.drop,.dragging').forEach(el=>el.classList.remove('drop','dragging'));drag=null;
+ document.querySelectorAll('.drop,.dragging,.fileDrop').forEach(el=>el.classList.remove('drop','dragging','fileDrop'));drag=null;
+ document.body.classList.remove('fileDragging');
 }
 document.addEventListener('dragstart',e=>{
  const el=e.target.closest('[draggable=true]');if(!el)return;
  const {goal,comment,date,stream}=el.dataset;
- drag={stream,group:goal?'goals':comment?'comments':date?'dates':null,id:goal||comment||date};
+ if(workspace.multiple)document.body.classList.add('fileDragging');
+ drag={stream,annual:el.matches('.targetRow,.sideItem'),group:goal?'goals':comment?'comments':date?'dates':null,id:goal||comment||date};
  e.dataTransfer.setData('text/plain',drag.id||stream);
  e.dataTransfer.effectAllowed='move';el.classList.add('dragging');
 });
-function destination(e){return e.target.closest(drag.group?'.cell':'.streamHead,.cell,.annualCell,.goalSide')}
+function destination(e){
+ return workspace.dropTarget(e.target)||(!drag.annual&&e.target.closest(drag.group?'.cell':'.streamHead,.cell,.annualCell,.goalSide'));
+}
 document.addEventListener('dragover',e=>{
  if(!drag)return;
+ $$('.drop,.fileDrop').forEach(el=>el.classList.remove('drop','fileDrop'));
  const dest=destination(e);if(!dest)return;
  e.preventDefault();
- $$('.drop').forEach(el=>el.classList.remove('drop'));dest.classList.add('drop');
+ if(dest.hasAttribute('data-file')){dest.classList.add('fileDrop');return}
+ dest.classList.add('drop');
  const sc=$('#scroll');
  if(e.clientY>window.innerHeight-64)window.scrollBy(0,16);
  else if(e.clientY<$('.corner').offsetHeight+30)window.scrollBy(0,-16);
@@ -728,6 +773,11 @@ document.addEventListener('drop',e=>{
  e.preventDefault();const dest=destination(e);
  if(dest){
    const from=stream(drag.stream),to=stream(dest.dataset.stream);
+   if(dest.hasAttribute('data-file')){
+     const {group,id}=drag;
+     clearDrag();
+     return moveRoadmapItem(from,group,group&&from[group].find(item=>item.id===id),+dest.dataset.file);
+   }
    if(drag.group){
      const item=from[drag.group].find(a=>a.id===drag.id),month=+dest.dataset.month;
      const lost=item.yearGoalId&&from!==to;

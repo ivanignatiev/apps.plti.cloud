@@ -227,7 +227,6 @@ assert.equal(app.plan.blocks.length, 1);
 assert.match($('#modalTitle').textContent, /Unable/);
 submit();
 await upload(await file.text());
-submit();
 assert.deepEqual(app.plan, backup);
 // Resize both edges of an occurrence. Each pointer pixel represents a minute.
 const [first, second] = app.plan.blocks;
@@ -449,11 +448,12 @@ function drag(block, day, dy, cancel = false) {
   button.dispatchEvent(event('pointerdown', block.day, y));
   document.dispatchEvent(event('pointermove', day, y + dy));
   assert.ok(box.classList.contains('moving'));
-  if (!box.classList.contains('invalidDrop'))
+  const tab = $('.fileDrop');
+  if (!tab && !box.classList.contains('invalidDrop'))
     assert.equal(+$('.ghost').parentElement.dataset.day, day);
   if (cancel) document.dispatchEvent(new env.KeyboardEvent('keydown', { key: 'Escape' }));
   document.dispatchEvent(event('pointerup', day, y + dy));
-  assert.ok(!$('.ghost') && !$('#modal').open && !box.classList.contains('moving'));
+  assert.ok(!$('.ghost') && $('#modal').open === !!(tab && !cancel) && !box.classList.contains('moving'));
 }
 drag(festival, 3, 0);
 assert.equal(festival.day, 1);
@@ -472,7 +472,8 @@ drag(timed, 0, 1090);
 assert.deepEqual([timed.day, timed.start, timed.end], [0, 1425, 1440]);
 drag(timed, 8, 0);
 assert.equal(timed.day, 0);
-assert.deepEqual(JSON.parse(localStorage.getItem('weekflow.plan.v3')), app.plan);
+const stored = () => JSON.parse(localStorage.getItem('weekflow.plan.v3'));
+assert.deepEqual(stored().files[stored().active].plan, app.plan);
 roundTrip();
 
 // Switch a single occurrence to timed and then apply all-day mode to the series.
@@ -494,6 +495,75 @@ assert.equal($('#totalHours').textContent, '15m');
 $('#toggleCategories').click();
 assert.ok($('#breakdown').hidden);
 roundTrip();
+
+// Load two files with identical IDs and names alongside the active week.
+const source = structuredClone(app.plan);
+const target = structuredClone(source);
+target.start = '2027-01-04';
+target.categories.unshift({ name: 'Other', color: '#aaaaaa' });
+target.blocks.forEach(b => { if (b.category !== null) b.category++; });
+const full = { ...target, categories: Array(24).fill(target.categories[0]) };
+const count = $$('.fileTab').length;
+assert.ok($('#upload').multiple);
+Object.defineProperty($('#upload'), 'files', {
+  configurable: true, value: [source, {}, target, full].map(value => ({
+    name: '<test>.json', text: async () => JSON.stringify(value),
+  })),
+});
+await app.loadFile();
+assert.match($('#modalTitle').textContent, /Unable/);
+submit();
+assert.equal($$('.fileTab').length, count + 3);
+assert.deepEqual(app.plan, source);
+assert.ok(!$('#fileTabs test'));
+const tabAt = i => $(`[data-file="${i}"]`);
+const [single, event] = app.plan.blocks;
+document.elementFromPoint = () => tabAt(count + 1);
+drag(single, 0, -1300);
+assert.equal($('#moveFile').value, String(count + 1));
+$('#modal .cancel').click();
+assert.deepEqual(app.plan, source);
+drag(single, 0, -1300);
+change($('#moveDay'), '4');
+submit();
+delete document.elementFromPoint;
+assert.equal(app.plan.blocks.at(-1).day, 4);
+assert.notEqual(app.plan.blocks.at(-1).id, single.id);
+assert.equal(app.plan.blocks.at(-1).category, null);
+roundTrip();
+tabAt(count).click();
+assert.equal(app.plan.blocks.length, 2);
+edit(event);
+$('#move').click();
+change($('#moveFile'), String(count + 2));
+submit();
+assert.ok(!$('#moveWarning').hidden);
+assert.equal(stored().files[count + 2].plan.blocks.length, 3);
+change($('#moveFile'), String(count + 1));
+$('#moveSeries').click();
+submit();
+const moved = app.plan.blocks.slice(-2);
+assert.equal(moved[0].notes, 'Bring a hat');
+assert.ok(moved[0].done && moved[0].allDay && moved[0].series);
+assert.equal(moved[0].series, moved[1].series);
+assert.notEqual(moved[0].series, event.series);
+assert.equal(moved[0].category, 1);
+assert.deepEqual(moved.map(b => b.day), [6, 2]);
+assert.equal(stored().files[count].plan.blocks.length, 0);
+roundTrip();
+edit(moved[0]);
+$('#move').click();
+change($('#moveFile'), String(count));
+submit();
+assert.equal(app.plan.blocks[0].series, null);
+assert.equal(stored().files[count + 1].plan.blocks.at(-1).series, null);
+$(`[data-close="${count}"]`).click();
+$('#modal .cancel').click();
+assert.equal($$('.fileTab').length, count + 3);
+$(`[data-close="${count}"]`).click();
+submit();
+assert.equal($$('.fileTab').length, count + 2);
+roundTrip();
 $('#new').click();
 submit();
 assert.equal(app.plan.categories.length, 6);
@@ -503,9 +573,15 @@ assert.throws(() =>
   app.validate({ ...exampleFile, blocks: [exampleFile.blocks[0], { ...exampleFile.blocks[1], day: 0 }] })
 );
 await upload(await file.text());
-submit();
-assert.deepEqual(launch().plan, backup);
+const restored = launch();
+assert.deepEqual(restored.plan, backup);
+assert.equal(restored.$$('.fileTab').length, stored().files.length);
+assert.equal(restored.$('#storageWarning').hidden, true);
+const unreadable = '{"workspace":1,"files":[]}';
+localStorage.setItem('weekflow.plan.v3', unreadable);
+assert.equal(launch().$('#storageWarning').hidden, false);
+assert.equal(localStorage.getItem('weekflow.plan.v3'), unreadable);
 console.log(
-  'Passed week setup, 15-minute clicks, all-day blocks, drag selection, moves, resize, reset, repeat-day edits, status, edits, category picker and distribution, links, notes, reports, print content, validation, file round trip and local restore.'
+  'Passed multi-file transfers, week setup, 15-minute clicks, all-day blocks, drag selection, moves, resize, reset, repeat-day edits, status, edits, category picker and distribution, links, notes, reports, print content, validation, file round trip and local restore.'
 );
 await env.happyDOM.close();

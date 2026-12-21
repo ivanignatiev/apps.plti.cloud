@@ -12,7 +12,7 @@ modules = ("art", "data", "outline", "editor", "print", "app")
 script = "\n".join(read(root / "src" / f"{module}.js") for module in modules)
 schema = json.loads(read(root / "roadmap.schema.json"))
 script = script.replace("/* SCHEMA */", json.dumps(schema, separators=(",", ":")))
-build(root, "roadmap.plti.cloud", script)
+build(root, "roadmap.plti.cloud", script, workspace=True)
 
 for name in ("README.md", "USER_GUIDE.md", "FORMAT.md", "roadmap.schema.json", "LICENSE"):
     source, target = root / name, root / "dist" / name

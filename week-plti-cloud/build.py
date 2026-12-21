@@ -8,4 +8,4 @@ from shared.bundle import build, read
 
 modules = ("icons", "model", "editor", "planner", "dialogs", "app")
 script = "\n".join(read(root / "src" / f"{module}.js") for module in modules)
-build(root, "week.plti.cloud", script)
+build(root, "week.plti.cloud", script, workspace=True)

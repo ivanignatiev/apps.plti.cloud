@@ -24,18 +24,20 @@
       <summary data-icon="folder" title="File menu"><span>File</span></summary>
       <div class="panel">
         <button id="new" data-icon="filePlus">New week</button>
-        <button id="load" data-icon="folder">Load</button>
+        <button id="load" data-icon="folder">Load files…</button>
         <button id="save" data-icon="download">Save</button>
         <button id="clearBlocks" data-icon="trash">Clear blocks</button>
       </div>
     </details>
-    <input id="upload" type="file" accept=".json,application/json" hidden>
+    <input id="upload" type="file" multiple accept=".json,application/json" hidden>
     <div class="toggle" aria-label="Time format"><button id="h12">12h</button><button id="h24">24h</button></div>
     <button id="printDay" class="outline" data-icon="printer" title="Print day"><span>Print day</span></button>
     <button id="add" class="primary" data-icon="plus" title="Add block"><span>Add block</span></button>
     <button id="printWeek" class="primary" data-icon="printer" title="Print report" hidden><span>Print report</span></button>
   </div>
 </header>
+<div id="storageWarning" role="alert" hidden></div>
+<div id="fileTabs" role="group" aria-label="Open files" hidden></div>
 <main>
   <div id="planner">
     <section class="panel calendar" aria-label="Weekly calendar">
@@ -73,7 +75,7 @@
     <button type="button" class="icon" data-icon="close" aria-label="Close"></button>
   </div>
   <div class="dialogBody">
-    <p>Week is an offline-first calendar for planning one week at a time. See your schedule and notes together in a single view.</p>
+    <p>Week is an offline calendar. Open several weeks with File → Load files, then drag a block to another tab to move it.</p>
     <p>No registration is required. Week runs in your browser without external dependencies or analytics tools. Your plan stays on your device and never syncs with external services.</p>
     <p>AI generated the entire app under the direction of Ivan Ignatiev.</p>
   </div>

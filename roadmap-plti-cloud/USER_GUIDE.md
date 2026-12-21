@@ -4,8 +4,8 @@ Open **index.html** in a modern browser. You can disconnect from the internet be
 
 ## Start a plan
 
-1. To clear the examples, select **File → Reset all data…** and confirm. Reset removes all goals, streams, comments, key dates and notes, reveals every month and keeps the selected year. It cannot be undone inside the app.
-2. Select the number next to **Year roadmap** to enter a four-digit year. Press Enter or click away to save, or Escape to cancel. Goals and notes stay in place. All key dates move to the new year, including those in hidden streams. February 29 becomes February 28 in a non-leap year. To roll over to a fresh year, export the old plan first, reset and change the year.
+1. To clear the examples, select **File → Reset this roadmap…** and confirm. Reset removes all goals, streams, comments, key dates and notes, reveals every month and keeps the selected year. It cannot be undone inside the app.
+2. Select the number next to **Year roadmap** to enter a four-digit year. Press Enter or click away to save, or Escape to cancel. Goals and notes stay in place. All key dates move to the new year, including those in hidden streams. February 29 becomes February 28 in a non-leap year. To start a fresh year, choose **File → New roadmap** and change the year in the new tab.
 3. Choose **Add stream**, enter a title, then choose a color and icon if you like. You can enter one emoji in **Or use one emoji** with the system emoji keyboard, or paste it. Selecting a built-in icon clears the emoji. Notes are optional. Select a stream name to rename it inline. Press Enter or click away to save, or Escape to cancel. Select the stream icon or **… → Edit stream** to change the color, icon or notes. The chosen color tints the whole row. The trash button deletes the stream with its goals and key dates.
 4. Drag a stream by its dotted handle to change its position. The **…** menu also offers **Move up** and **Move down**.
 5. Use **… → Hide stream** or the **Streams** menu to control which rows appear in both tables. Use **Streams → Show all streams** to restore every row. The report always includes the full plan.
@@ -82,12 +82,23 @@ Each quarter starts on a new page. The first two columns repeat the streams and 
 
 **Hidden streams and months are included.** You can leave year goals collapsed. Colored comments appear above the monthly goals. For notes, all comments and key dates, print the **Report**.
 
+## Move items between roadmaps
+
+Select **File → Open JSON files…** and choose one or more version 4 backups. Each valid file opens in a separate tab. You can load additional files later. Select a tab to switch roadmaps.
+
+Drag a stream, annual goal, monthly goal, key date or comment onto another tab. You can also open its editor and select **Save & move…** to save any edits before choosing a destination. Confirm the move to open the destination roadmap.
+
+- Moving a stream brings all of its items, notes and links into a separate stream.
+- For an individual item, choose an existing stream or create one with the original name, color and icon. The app suggests a stream with the same name if available.
+- When moving an annual goal, choose whether to bring linked items along or leave them in the source without links. Moving an individual monthly goal, comment or date clears its annual goal link.
+- Key dates use the destination year. February 29 becomes February 28 in a non-leap year. Items with conflicting references automatically receive unused references.
+
 ## Review and back up
 
 **Report** counts planned and done goals for the whole plan, annual goals and monthly goals. It includes all notes, comments and key dates, even for hidden months and streams. Milestones and deadlines are excluded from goal totals. Choose **Print report** and use your browser's print controls to print or save a PDF where available.
 
-**Saved locally** means the browser accepted the latest save. **Export to save** means you should download a copy before closing the page. Local storage can be temporary in a private window. Use one tab at a time to avoid overwriting changes.
+**Saved locally** means the browser accepted the latest save of all open roadmaps and the active tab. **Export to save** means you should download a copy before closing the page. Local storage can be temporary in a private window. Keep the app in one browser tab and switch plans using the file tabs.
 
-1. Choose **File → Export JSON** and keep the downloaded file somewhere safe. The HTML file itself stays unchanged.
-2. To restore, open **File → Open JSON…**, choose a version 4 Roadmap backup and review the year and stream count.
-3. Confirm to replace the current plan. Opening a backup does not merge two plans. If a file is rejected, the current plan remains in place.
+1. Choose **File → Export JSON** to download the active roadmap. After a move, export both changed plans. The original files on disk stay unchanged.
+2. Use **×** on a tab to close it. Confirming removes that plan from browser storage. At least one roadmap stays open.
+3. To restore a backup, choose **File → Open JSON files…**. The app skips invalid files and keeps the existing plans open.

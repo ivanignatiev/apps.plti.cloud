@@ -127,3 +127,47 @@ const placeGoal=(from,to,g)=>placeItem(from,to,'goals',g);
 function unlink(s,id){
  for(const item of linkedItems(s,id))item.yearGoalId=null;
 }
+
+// Prepare a detached stream so copies of the same backup can safely exchange items.
+function transfer(source,target,from,to,item,includeLinked){
+ const whole=!item;
+ const moving=new Set(whole?streamItems(from):[item,...(includeLinked?linkedItems(from,item.id):[])]);
+ const groups=['goals','dates','comments'];
+ const incoming={...from,hidden:false};
+ for(const group of groups)incoming[group]=from[group].filter(x=>moving.has(x)).map(x=>({...x}));
+ if(!whole)Object.assign(incoming,{id:uid(),expanded:false,notes:''});
+ const adjusted=setYear({streams:[incoming]},target.year);
+
+ // Remap colliding IDs together, including every link to a moved annual goal.
+ const taken=new Set(target.streams.flatMap(s=>[s.id,...streamItems(s).map(x=>x.id)]));
+ const remap=new Map();
+ for(const x of [incoming,...streamItems(incoming)]){
+   const old=x.id;
+   if(taken.has(old))x.id=uid();
+   taken.add(x.id);
+   remap.set(old,x.id);
+ }
+ const draft={...target,streams:[...target.streams,incoming]};
+ let renamed=0;
+ for(const x of streamItems(incoming)){
+   if(x.yearGoalId)x.yearGoalId=remap.get(x.yearGoalId)||null;
+   if(x.ref&&usedRef(draft,x.ref,x)){
+     const suggestion=suggestRef(draft,x.month===null);
+     x.ref=suggestion.ref;draft[suggestion.counter]=suggestion.next;
+     renamed++;
+   }
+ }
+ validate(draft);
+
+ if(whole)source.streams.splice(source.streams.indexOf(from),1);
+ else{
+   if(item.month===null&&!includeLinked)unlink(from,item.id);
+   for(const group of groups)from[group]=from[group].filter(x=>!moving.has(x));
+ }
+ if(to){
+   for(const group of groups)to[group].push(...incoming[group]);
+ }else target.streams.push(incoming);
+ target.nextYearRef=draft.nextYearRef;
+ target.nextMonthRef=draft.nextMonthRef;
+ return {stream:to||incoming,adjusted,renamed};
+}

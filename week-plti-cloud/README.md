@@ -1,9 +1,10 @@
 # Week
 
-An offline planner for a single week. Build the app and open [dist/index.html](dist/index.html) directly in a modern desktop browser. The file contains the entire app, including its icons. It works without a server, network connection or account.
+An offline weekly planner. Build the app and open [dist/index.html](dist/index.html) directly in a modern desktop browser. The file contains the entire app, including its icons. It works without a server, network connection or account.
 
-The first visit opens an editable example for the current week. Choose **File → New week → Start blank week** to clear the example. Click or drag in the calendar to add a block. Only the name is required.
+The first visit opens an editable example for the current week. Choose **File → New week → Start blank week** to open a separate blank week. Click or drag in the calendar to add a block. Only the name is required.
 
+- Choose **File → Load files…** to open several Week JSON files. Drag a block to another tab or use **Save & move…** in the block editor.
 - Click the all-day row for untimed plans. In the time grid, click for 15 minutes or drag for a longer interval.
 - Drag blocks between days, move timed blocks in 15-minute steps, or resize either edge from 06:30 to midnight.
 - Add or remove repeat days. Keep separate completion states and meeting notes.
@@ -12,7 +13,7 @@ The first visit opens an editable example for the current week. Choose **File �
 - Print a day or the weekly report.
 - Clear all blocks while keeping the dates, notes and categories for the current week.
 
-**Keep a file backup.** Week saves the active plan to browser storage where available. Local file storage depends on the browser, profile and file location. Use **File → Save** for a portable JSON copy before changing weeks or moving the app. Files contain plain text, including your notes. This development build uses version 3 plans and leaves older browser data untouched.
+**Keep a file backup.** Week saves all open plans to browser storage where available. Local file storage depends on the browser, profile and file location. Use **File → Save** to download the active week. Save each changed week separately. Files contain plain text, including your notes. This development build uses version 3 plans and leaves older browser data untouched.
 
 [User guide](USER_GUIDE.md) · [File format](FILE_FORMAT.md) · [MIT license](LICENSE)
 

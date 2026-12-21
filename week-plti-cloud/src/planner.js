@@ -199,10 +199,13 @@ function beginMove(e, block, card) {
   ghost.style.cssText = tint(categoryAt(block.category).color);
   const label = document.createElement('span');
   ghost.append(label);
-  let frame = 0, pointer = e, day, start, end;
+  let frame = 0, pointer = e, day, start, end, tab;
 
   function preview() {
     const { clientX: x, clientY: y } = pointer;
+    tab?.classList.remove('fileDrop');
+    tab = workspace.dropTarget(document.elementFromPoint?.(x, y));
+    tab?.classList.add('fileDrop');
     const rect = box.getBoundingClientRect();
     const head = $('.calendarHead').getBoundingClientRect();
     day = cells.findIndex((cell) => {
@@ -213,7 +216,7 @@ function beginMove(e, block, card) {
     if (outside || day < 0 || occupied.has(day)) {
       day = -1;
       ghost.remove();
-      box.classList.add('invalidDrop');
+      box.classList.toggle('invalidDrop', !tab);
       return;
     }
     box.classList.remove('invalidDrop');
@@ -263,6 +266,7 @@ function beginMove(e, block, card) {
       preview();
     }
     cleanup();
+    if (frame && tab) return moveBlock(block, +tab.dataset.file);
     if (!frame || day < 0) return;
     block.day = day;
     if (!block.allDay) Object.assign(block, { start, end });
@@ -281,6 +285,7 @@ function beginMove(e, block, card) {
     window.removeEventListener('blur', cleanup);
     box.removeEventListener('lostpointercapture', cleanup);
     ghost.remove();
+    tab?.classList.remove('fileDrop');
     card.classList.remove('resizing');
     box.classList.remove('moving', 'invalidDrop');
     if (box.hasPointerCapture?.(e.pointerId)) box.releasePointerCapture(e.pointerId);

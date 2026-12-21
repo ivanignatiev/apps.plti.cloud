@@ -1,6 +1,6 @@
 # Roadmap
 
-Roadmap is an offline planner for one calendar year. Use the month-by-stream matrix to schedule goals, open **Year goals** to review annual objectives, or print **Report** for the full year's notes and progress.
+Roadmap is an offline planner for yearly goals. Use the month-by-stream matrix to schedule goals, open **Year goals** to review annual objectives, or print **Report** for the full year's notes and progress.
 
 Under **File → Print roadmap**, choose **A4 landscape** for paper or **16:9 presentation PDF** for slides. Choose **Save as PDF** in the print dialog to create a PDF. Each quarter starts on a new page with all streams, their year goals and three months of goals.
 
@@ -10,13 +10,13 @@ Streams have color-coded rows and support built-in icons or a single emoji. Clic
 
 Choose **Warning**, **Critical** or a custom color for a comment to flag an issue on the roadmap and in quarterly prints. Choose **Default** to clear its color.
 
-The first run includes sample goals. Use **File → Reset all data…** to start with an empty year.
+The first run includes sample goals. Use **File → New roadmap** for an empty year. **File → Open JSON files…** opens one or more backups in separate tabs. Drag a stream, goal, key date or comment to another tab or choose **Save & move…** in its editor.
 
 ## Keeping your plan
 
 This development build accepts version 4 backups. It uses a separate storage key and leaves earlier browser data untouched.
 
-Roadmap tries to save changes in the current browser's local storage. Availability and behavior for local HTML files vary. Moving the file, using another browser or clearing storage can make your saved plan unavailable. Use **File → Export JSON** regularly, and **File → Open JSON…** to restore a backup. Backups and local data are unencrypted. Keep private plans out of public repositories.
+Roadmap tries to save changes in the current browser's local storage. Availability and behavior for local HTML files vary. Moving the file, using another browser or clearing storage can make your saved plan unavailable. The browser saves the open tabs together. Use **File → Export JSON** to download each changed roadmap separately. Backups and local data are unencrypted. Keep private plans out of public repositories.
 
 - [User guide](USER_GUIDE.md)
 - [Backup format and versioning](FORMAT.md)
