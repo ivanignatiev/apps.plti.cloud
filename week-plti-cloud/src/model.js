@@ -128,70 +128,74 @@ function example() {
   return data;
 }
 function validate(raw) {
-  const ensure = (ok) => {
-    if (!ok) throw Error('This file is not a valid Week plan.');
+  const ensure = (ok, problem) => {
+    if (!ok) throw Error('Not a valid Week plan: ' + problem + '.');
   };
   const string = (s) => typeof s === 'string';
   const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
   const id = (s) => string(s) && /^[a-zA-Z0-9_-]{1,80}$/.test(s);
+  ensure(raw && typeof raw === 'object', 'expected a JSON object');
+  ensure(raw.version === 3, 'version must be 3');
   ensure(
-    raw &&
-      raw.version === 3 &&
-      string(raw.start) &&
+    string(raw.start) &&
       /^\d{4}-\d\d-\d\d$/.test(raw.start) &&
       raw.start >= '1000-01-01' &&
       raw.start <= '9999-12-25' &&
       Number.isFinite(Date.parse(raw.start)) &&
-      iso(new Date(raw.start)) === raw.start &&
-      int(raw.number, 1, 53) &&
-      typeof raw.hour12 === 'boolean'
+      iso(new Date(raw.start)) === raw.start,
+    'start must be a real date written as YYYY-MM-DD'
   );
-  ensure(Array.isArray(raw.categories) && raw.categories.length <= MAX_CATEGORIES);
-  const categories = raw.categories.map((c) => {
-    ensure(
-      c &&
-        string(c.name) &&
-        c.name.trim() &&
-        c.name.length <= 48 &&
-        string(c.color) &&
-        /^#[0-9a-f]{6}$/i.test(c.color)
-    );
+  ensure(int(raw.number, 1, 53), 'number must be an integer from 1 to 53');
+  ensure(typeof raw.hour12 === 'boolean', 'hour12 must be true or false');
+  ensure(
+    Array.isArray(raw.categories) && raw.categories.length <= MAX_CATEGORIES,
+    'categories must be an array of at most ' + MAX_CATEGORIES + ' items'
+  );
+  const categories = raw.categories.map((c, i) => {
+    const at = 'categories[' + i + ']';
+    ensure(c && string(c.name) && c.name.trim() && c.name.length <= 48, at + '.name must be 1 to 48 characters');
+    ensure(string(c.color) && /^#[0-9a-f]{6}$/i.test(c.color), at + '.color must look like #16b398');
     return { name: c.name, color: c.color };
   });
-  const clean = (html) => {
-    ensure(string(html));
+  const clean = (html, at) => {
+    ensure(string(html), at + ' must be a string, empty if there is no text');
     return sanitize(html);
   };
   const result = blank(raw.start, raw.number, raw.hour12, categories);
-  ensure(Array.isArray(raw.daily) && raw.daily.length === 7 && Array.isArray(raw.blocks));
-  result.weekly = clean(raw.weekly);
-  result.daily = raw.daily.map(clean);
+  ensure(Array.isArray(raw.daily) && raw.daily.length === 7, 'daily must be an array of exactly 7 strings');
+  ensure(Array.isArray(raw.blocks), 'blocks must be an array');
+  result.weekly = clean(raw.weekly, 'weekly');
+  result.daily = raw.daily.map((html, i) => clean(html, 'daily[' + i + ']'));
   const ids = new Set();
   const seriesDays = new Set();
-  result.blocks = raw.blocks.map((b) => {
+  result.blocks = raw.blocks.map((b, i) => {
+    const at = 'blocks[' + i + ']';
+    ensure(b && id(b.id), at + '.id must be 1 to 80 letters, digits, hyphens or underscores');
+    ensure(!ids.has(b.id), at + '.id repeats ' + b.id);
+    ensure(int(b.day, 0, 6), at + '.day must be an integer from 0 to 6');
+    ensure(typeof b.allDay === 'boolean', at + '.allDay must be true or false');
+    if (b.allDay) ensure(b.start === null && b.end === null, at + ' is all-day, so start and end must be null');
+    else {
+      ensure(
+        int(b.start, FIRST, END - STEP) && b.start % STEP === 0,
+        at + '.start must be minutes after midnight from ' + FIRST + ' to ' + (END - STEP) + ' in steps of ' + STEP
+      );
+      ensure(
+        int(b.end, b.start + STEP, END) && b.end % STEP === 0,
+        at + '.end must be after start and at most ' + END + ' in steps of ' + STEP
+      );
+    }
+    ensure(string(b.title) && b.title.trim() && b.title.length <= 200, at + '.title must be 1 to 200 characters');
+    ensure(typeof b.done === 'boolean', at + '.done must be true or false');
     ensure(
-      b &&
-        id(b.id) &&
-        !ids.has(b.id) &&
-        int(b.day, 0, 6) &&
-        typeof b.allDay === 'boolean' &&
-        (b.allDay
-          ? b.start === null && b.end === null
-          : int(b.start, FIRST, END - STEP) &&
-            int(b.end, b.start + STEP, END) &&
-            b.start % STEP === 0 &&
-            b.end % STEP === 0) &&
-        string(b.title) &&
-        b.title.trim() &&
-        b.title.length <= 200 &&
-        typeof b.done === 'boolean' &&
-        (b.category === null || int(b.category, 0, categories.length - 1)) &&
-        (b.series === null || id(b.series))
+      b.category === null || int(b.category, 0, categories.length - 1),
+      at + '.category must be null or an index into categories'
     );
+    ensure(b.series === null || id(b.series), at + '.series must be null or an identifier');
     ids.add(b.id);
     if (b.series) {
       const key = b.series + ':' + b.day;
-      ensure(!seriesDays.has(key));
+      ensure(!seriesDays.has(key), at + ' repeats day ' + b.day + ' in series ' + b.series);
       seriesDays.add(key);
     }
     const { id: key, day, start, end, title, category, done, series } = b;
@@ -205,8 +209,8 @@ function validate(raw) {
       category,
       done,
       series,
-      description: clean(b.description),
-      notes: clean(b.notes),
+      description: clean(b.description, at + '.description'),
+      notes: clean(b.notes, at + '.notes'),
     };
   });
   return result;

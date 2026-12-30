@@ -1,0 +1,29 @@
+/* Undo the theme defaults that VS Code adds to webviews. The apps use a light palette. */
+:root {
+  color-scheme: light;
+  scrollbar-color: #b9c1ca transparent;
+}
+body {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+blockquote,
+code {
+  color: inherit;
+  background: none;
+}
+#fileProblem {
+  max-width: 440px;
+  padding: 24px;
+}
+#fileProblem p {
+  margin: 12px 0 18px;
+}
+#fileProblem::backdrop {
+  background: #f6f8fa;
+}
+#fileProblemReason {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}

@@ -128,7 +128,12 @@ function bindEditor(parent,onEdit=()=>{}){
      li.dataset.checked==='true'?delete li.dataset.checked:li.dataset.checked='true';
      changed();
    }
-   if(a){e.preventDefault();if(e.metaKey||e.ctrlKey)window.open(a.href,'_blank','noopener,noreferrer');else linkDialog(a)}
+   if(a){
+     e.preventDefault();
+     if(e.metaKey||e.ctrlKey)window.open(a.href,'_blank','noopener,noreferrer');
+     // VS Code opens any link whose click reaches the window.
+     else{e.stopPropagation();linkDialog(a)}
+   }
  };
  function linkDialog(a){
    remember();

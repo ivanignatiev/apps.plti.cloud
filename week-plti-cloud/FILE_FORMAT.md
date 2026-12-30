@@ -1,6 +1,8 @@
 # Week plan format, version 3
 
-A plan is a UTF-8 JSON object representing one seven-day period. **Save** downloads `week-YYYY-MM-DD-week-N.json`. The filename is informational. Browser storage under `weekflow.plan.v3` accepts a single plan as before. For multiple plans or a named file it stores `{"workspace":1,"active":0,"files":[{"name":"…","plan":…}]}` with a zero-based active index. The app validates each plan on restore and writes both sides of a move together. Exports contain only the active plan.
+A plan is a UTF-8 JSON object representing one seven-day period. **Save…** suggests the name `week-YYYY-MM-DD-week-N.jweek`. The filename is informational. Browser storage under `weekflow.plan.v3` accepts a single plan as before. For multiple plans or a named file it stores `{"workspace":1,"active":0,"files":[{"name":"…","plan":…}]}` with a zero-based active index. The app validates each plan on restore and writes both sides of a move together. Exports contain only the active plan.
+
+[week.schema.json](week.schema.json) describes the structure as JSON Schema. The app also checks rules that a schema cannot express: `end` is after `start`, each `id` is unique, `category` exists and a series has at most one block on each day.
 
 ## Example
 
@@ -109,7 +111,7 @@ The app reads only `weekflow.plan.v3` and leaves older storage keys untouched. A
 
 ## Maintenance
 
-Update this document, the example, `src/model.js` validation, editor normalization and the round-trip tests together whenever persisted data changes. For an incompatible change, increment `version` and document migration or explicit rejection of older plans. Regenerate `dist/index.html` with `npm run build`.
+Update this document, the example, `week.schema.json`, `src/model.js` validation, editor normalization and the round-trip tests together whenever persisted data changes. For an incompatible change, increment `version` and document migration or explicit rejection of older plans. Regenerate `dist/index.html` with `npm run build`.
 
 | Version | Changes |
 | --- | --- |

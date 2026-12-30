@@ -1,15 +1,9 @@
 let noteDay = -1,
   reporting = false;
 function render() {
-  $('#weekNumber').innerHTML = 'Week ' + plan.number + icon('down', 17);
-  $('#clearBlocks').disabled = !plan.blocks.length;
-  $('#range').textContent = weekRange();
-  $('#h12').setAttribute('aria-pressed', plan.hour12);
-  $('#h24').setAttribute('aria-pressed', !plan.hour12);
-  $('#plannerTab').setAttribute('aria-pressed', !reporting);
-  $('#reportTab').setAttribute('aria-pressed', reporting);
-  $('#planner').hidden = $('#add').hidden = reporting;
-  $('#report').hidden = $('#printReport').hidden = !reporting;
+  renderHeader();
+  $('#planner').hidden = reporting;
+  $('#report').hidden = !reporting;
   if (reporting) $('#report').innerHTML = reportHTML();
   else {
     calendar();
@@ -536,5 +530,5 @@ function daySheetsHTML(days) {
 }
 function printPlan(html) {
   $('#paper').innerHTML = html;
-  window.print();
+  printPage();
 }

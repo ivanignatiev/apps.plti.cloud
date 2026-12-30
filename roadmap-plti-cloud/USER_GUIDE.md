@@ -84,7 +84,7 @@ Each quarter starts on a new page. The first two columns repeat the streams and 
 
 ## Move items between roadmaps
 
-Select **File → Open JSON files…** and choose one or more version 4 backups. Each valid file opens in a separate tab. You can load additional files later. Select a tab to switch roadmaps.
+Select **File → Open files…** and choose one or more version 4 backups. Each valid file opens in a separate tab. You can load additional files later. Select a tab to switch roadmaps.
 
 Drag a stream, annual goal, monthly goal, key date or comment onto another tab. You can also open its editor and select **Save & move…** to save any edits before choosing a destination. Confirm the move to open the destination roadmap.
 
@@ -97,8 +97,8 @@ Drag a stream, annual goal, monthly goal, key date or comment onto another tab. 
 
 **Report** counts planned and done goals for the whole plan, annual goals and monthly goals. It includes all notes, comments and key dates, even for hidden months and streams. Milestones and deadlines are excluded from goal totals. Choose **Print report** and use your browser's print controls to print or save a PDF where available.
 
-**Saved locally** means the browser accepted the latest save of all open roadmaps and the active tab. **Export to save** means you should download a copy before closing the page. Local storage can be temporary in a private window. Keep the app in one browser tab and switch plans using the file tabs.
+**Saved locally** means the browser accepted the latest save of all open roadmaps and the active tab. **Export to save** means you should export a copy before closing the page. Local storage can be temporary in a private window. Keep the app in one browser tab and switch plans using the file tabs.
 
-1. Choose **File → Export JSON** to download the active roadmap. After a move, export both changed plans. The original files on disk stay unchanged.
+1. Choose **File → Export…**, then choose a name and folder for the active roadmap. After a move, export both changed plans. Files that you opened change only if you choose to replace them. Browsers that do not let pages open this dialog, such as Firefox and Safari, download the file instead. To choose the folder there, turn on the browser setting that asks where to save each file.
 2. Use **×** on a tab to close it. Confirming removes that plan from browser storage. At least one roadmap stays open.
-3. To restore a backup, choose **File → Open JSON files…**. The app skips invalid files and keeps the existing plans open.
+3. To restore a backup, choose **File → Open files…**. The app skips invalid files and keeps the existing plans open.

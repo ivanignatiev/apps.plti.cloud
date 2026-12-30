@@ -1,0 +1,46 @@
+{
+  "name": "productivity-apps",
+  "displayName": "Productivity Apps",
+  "description": "Plan weeks and yearly roadmaps in dedicated visual editors for .jweek and .jroadmap files.",
+  "version": "1.0.0",
+  "publisher": "ivanignatiev",
+  "license": "MIT",
+  "icon": "icon.png",
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "planner",
+    "roadmap",
+    "week",
+    "calendar",
+    "productivity"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "test:vscode": "npm run build && node tests/run.cjs",
+    "package": "npm run build && node package.cjs"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
+    "ajv": "8.17.1",
+    "happy-dom": "20.14.6"
+  }
+}

@@ -1,6 +1,7 @@
 # Dependencies and build output in every app
 node_modules/
 dist/
+.vscode-test/
 
 # Python build caches
 __pycache__/

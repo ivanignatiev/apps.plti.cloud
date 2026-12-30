@@ -10,13 +10,15 @@ Streams have color-coded rows and support built-in icons or a single emoji. Clic
 
 Choose **Warning**, **Critical** or a custom color for a comment to flag an issue on the roadmap and in quarterly prints. Choose **Default** to clear its color.
 
-The first run includes sample goals. Use **File → New roadmap** for an empty year. **File → Open JSON files…** opens one or more backups in separate tabs. Drag a stream, goal, key date or comment to another tab or choose **Save & move…** in its editor.
+The first run includes sample goals. Use **File → New roadmap** for an empty year. **File → Open files…** opens one or more `.jroadmap` or `.json` backups in separate tabs. Drag a stream, goal, key date or comment to another tab or choose **Save & move…** in its editor.
 
 ## Keeping your plan
 
 This development build accepts version 4 backups. It uses a separate storage key and leaves earlier browser data untouched.
 
-Roadmap tries to save changes in the current browser's local storage. Availability and behavior for local HTML files vary. Moving the file, using another browser or clearing storage can make your saved plan unavailable. The browser saves the open tabs together. Use **File → Export JSON** to download each changed roadmap separately. Backups and local data are unencrypted. Keep private plans out of public repositories.
+Roadmap tries to save changes in the current browser's local storage. Availability and behavior for local HTML files vary. Moving the file, using another browser or clearing storage can make your saved plan unavailable. The browser saves the open tabs together. Use **File → Export…** to choose where to save each changed roadmap. Browsers without a save dialog for pages, such as Firefox and Safari, download it instead. Backups and local data are unencrypted. Keep private plans out of public repositories.
+
+You can also edit `.jroadmap` files directly in VS Code with the [Productivity Apps extension](https://github.com/ivanignatiev/apps.plti.cloud/tree/main/vscode).
 
 - [User guide](USER_GUIDE.md)
 - [Backup format and versioning](FORMAT.md)
@@ -28,7 +30,7 @@ Run `python3 build.py` from the `roadmap-plti-cloud/` directory with Python 3.9 
 
 For the optional DOM tests, use Node.js 22.12 or later and install the test dependency with `npm install --no-save --package-lock=false happy-dom@20.14.6`. Run `node tests/smoke.cjs` and `node tests/outline.cjs` after building. The tests run the distribution in memory and check list formatting, indentation, comments, both tables, side notes, emoji icons, inline edits, visibility, alignment, references, goal moves, dates, notes, reports, validation, reset, export and restore.
 
-Before releasing, open the built file offline in a desktop browser. Check horizontal scrolling at narrow and wide widths, drag goals between rows, format notes, check tasks, reopen a downloaded backup and preview a printed report. Print the example roadmap in both formats and check that Q1–Q4 occupy four pages with the requested paper size or slide ratio.
+Before releasing, open the built file offline in a desktop browser. Check horizontal scrolling at narrow and wide widths, drag goals between rows, format notes, check tasks, reopen an exported backup and preview a printed report. Print the example roadmap in both formats and check that Q1–Q4 occupy four pages with the requested paper size or slide ratio.
 
 ## License
 

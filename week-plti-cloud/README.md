@@ -4,7 +4,7 @@ An offline weekly planner. Build the app and open [dist/index.html](dist/index.h
 
 The first visit opens an editable example for the current week. Choose **File → New week → Start blank week** to open a separate blank week. Click or drag in the calendar to add a block. Only the name is required.
 
-- Choose **File → Load files…** to open several Week JSON files. Drag a block to another tab or use **Save & move…** in the block editor.
+- Choose **File → Load files…** to open several `.jweek` or `.json` files. Drag a block to another tab or use **Save & move…** in the block editor.
 - Click the all-day row for untimed plans. In the time grid, click for 15 minutes or drag for a longer interval.
 - Drag blocks between days, move timed blocks in 15-minute steps, or resize either edge from 06:30 to midnight.
 - Add or remove repeat days. Keep separate completion states and meeting notes.
@@ -13,9 +13,11 @@ The first visit opens an editable example for the current week. Choose **File �
 - Print a time-aligned week with adjustable focus hours, two A5 days per A4 sheet, a full-page day or the detailed weekly report.
 - Clear all blocks while keeping the dates, notes and categories for the current week.
 
-**Keep a file backup.** Week saves all open plans to browser storage where available. Local file storage depends on the browser, profile and file location. Use **File → Save** to download the active week. Save each changed week separately. Files contain plain text, including your notes. This development build uses version 3 plans and leaves older browser data untouched.
+**Keep a file backup.** Week saves all open plans to browser storage where available. Local file storage depends on the browser, profile and file location. Use **File → Save…** to choose where to save the active week. Browsers without a save dialog for pages, such as Firefox and Safari, download it instead. Save each changed week separately. Files contain plain text, including your notes. This development build uses version 3 plans and leaves older browser data untouched.
 
-[User guide](USER_GUIDE.md) · [File format](FILE_FORMAT.md) · [MIT license](LICENSE)
+You can also edit `.jweek` files directly in VS Code with the [Productivity Apps extension](../vscode/README.md).
+
+[User guide](USER_GUIDE.md) · [File format](FILE_FORMAT.md) · [JSON Schema](week.schema.json) · [MIT license](LICENSE)
 
 ## Development
 
@@ -27,7 +29,9 @@ Edit the files in `src/`. Run `npm run build` from the `week-plti-cloud/` direct
 | `model.js` | Week calculations, example data, validation and categories |
 | `editor.js` | Rich text, task lists, links and HTML sanitization |
 | `planner.js` | Calendar layout, selection, notes and reports |
-| `dialogs.js`, `app.js` | Editing, local persistence, file operations and navigation |
+| `dialogs.js`, `app.js` | Editing, printing and navigation |
+| `web.js` | Website header, file menu and saving |
+| `vscode.js` | Commands for the [VS Code extension](../vscode/README.md) |
 
 ### Checks
 
@@ -41,4 +45,4 @@ npm test
 
 For a browser check, open a fresh copy of the HTML offline. Try a reverse drag, format text in each editor, click checklist items, save and reload a week, then inspect the day and week print previews. Check the last slot at 23:45 and a week crossing New Year's Day.
 
-Keep [FILE_FORMAT.md](FILE_FORMAT.md), the validator and the round-trip tests in sync with all persistence changes. Avoid committing exported plans or real notes.
+Keep [FILE_FORMAT.md](FILE_FORMAT.md), [week.schema.json](week.schema.json), the validator and the round-trip tests in sync with all persistence changes. Avoid committing exported plans or real notes.

@@ -8,6 +8,7 @@
 <style>/* STYLES */</style>
 </head>
 <body>
+<!-- WEB -->
 <header><div class="wrap top">
 <div class="brand"><!-- ROADMAP ICON -->Roadmap</div>
 <nav id="views" aria-label="Views"></nav>
@@ -16,7 +17,9 @@
 </div></header>
 <div id="storageWarning" role="alert" hidden></div>
 <div id="fileTabs" role="group" aria-label="Open files" hidden></div>
+<!-- /WEB -->
 <main class="wrap"><div id="actions"></div><div id="workspace"><section id="content"></section><aside id="yearNotes" aria-label="Year notes" class="panel"></aside></div></main>
+<!-- WEB -->
 <!-- FOOTER -->
 <dialog id="aboutDialog" aria-labelledby="aboutTitle">
   <div class="panelTitle">
@@ -25,9 +28,10 @@
     <button type="button" class="square" aria-label="Close"></button>
   </div>
   <p>Roadmap helps you plan a year across different areas of your life and work. Link monthly goals and milestones to annual goals, keep notes and review progress by quarter.</p>
-  <p>Use <strong>File → Open JSON files</strong> to open several plans. Drag an item to another tab to move it. Use <strong>File → Export JSON</strong> to keep a backup or move your plan to another device.</p>
+  <p>Use <strong>File → Open files</strong> to open several plans. Drag an item to another tab to move it. Use <strong>File → Export…</strong> to keep a backup or move your plan to another device.</p>
 </dialog>
-<input type="file" multiple accept=".json,application/json" id="load" hidden>
+<input type="file" multiple accept=".jroadmap,.json,application/json" id="load" hidden>
+<!-- /WEB -->
 <div id="popup" hidden></div>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <dialog id="promptBox" aria-labelledby="promptTitle"></dialog>

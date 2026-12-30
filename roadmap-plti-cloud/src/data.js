@@ -80,37 +80,66 @@ function singleEmoji(value){
  return !Intl.Segmenter||Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(value)).length===1;
 }
 // Validator for the subset of JSON Schema used by the published file format.
-function conforms(x,r){
- if(r.anyOf)return r.anyOf.some(a=>conforms(x,a));
- if(r.enum)return r.enum.includes(x);
- if('const' in r)return r.const===x;
+// Returns the first problem with its location, or an empty string.
+function mismatch(x,r,at=''){
+ const name=at||'the file';
+ const expect=text=>name+' must be '+text;
+ if(r.anyOf){
+   const problems=r.anyOf.map(a=>mismatch(x,a,at));
+   return problems.includes('')?'':problems.join(' or ');
+ }
+ if(r.enum)return r.enum.includes(x)?'':expect('one of '+r.enum.join(', '));
+ if('const' in r)return r.const===x?'':expect(JSON.stringify(r.const));
  switch(r.type){
- case 'boolean':return typeof x==='boolean';
- case 'null':return x===null;
- case 'string':return typeof x==='string'&&(r.format!=='single-emoji'||singleEmoji(x))&&(!r.pattern||new RegExp(r.pattern).test(x));
- case 'integer':return Number.isInteger(x)&&x>=r.minimum&&x<=r.maximum;
- case 'object':return x!==null&&typeof x==='object'&&!Array.isArray(x)
-   &&r.required.every(k=>Object.hasOwn(x,k))
-   &&Object.keys(x).every(k=>Object.hasOwn(r.properties,k)&&conforms(x[k],r.properties[k]));
- case 'array':return Array.isArray(x)&&(!r.maxItems||x.length<=r.maxItems)&&(!r.uniqueItems||new Set(x).size===x.length)&&x.every(v=>conforms(v,r.items));
- default:return false;
+ case 'boolean':return typeof x==='boolean'?'':expect('true or false');
+ case 'null':return x===null?'':expect('null');
+ case 'string':
+   if(typeof x!=='string')return expect('a string');
+   if(r.format==='single-emoji'&&!singleEmoji(x))return expect('one emoji');
+   return !r.pattern||new RegExp(r.pattern).test(x)?'':expect('text that matches '+r.pattern);
+ case 'integer':return Number.isInteger(x)&&x>=r.minimum&&x<=r.maximum?'':expect(`an integer from ${r.minimum} to ${r.maximum}`);
+ case 'object':{
+   if(x===null||typeof x!=='object'||Array.isArray(x))return expect('an object');
+   const missing=r.required.find(k=>!Object.hasOwn(x,k));
+   if(missing)return name+' is missing '+missing;
+   for(const k of Object.keys(x)){
+     if(!Object.hasOwn(r.properties,k))return name+' has an unknown field '+k;
+     const problem=mismatch(x[k],r.properties[k],at?at+'.'+k:k);
+     if(problem)return problem;
+   }
+   return '';
+ }
+ case 'array':
+   if(!Array.isArray(x))return expect('an array');
+   if(r.maxItems&&x.length>r.maxItems)return expect(`an array of at most ${r.maxItems} items`);
+   if(r.uniqueItems&&new Set(x).size!==x.length)return expect('an array without duplicates');
+   for(const [i,v] of x.entries()){
+     const problem=mismatch(v,r.items,at+'['+i+']');
+     if(problem)return problem;
+   }
+   return '';
+ default:return name+' has an unsupported type';
  }
 }
 function validate(d){
- if(!conforms(d,schema))throw Error('Choose a valid Roadmap version 4 JSON file.');
+ const ensure=(ok,problem)=>{if(!ok)throw Error('Not a valid Roadmap version 4 plan: '+problem+'.')};
+ const problem=mismatch(d,schema);
+ ensure(!problem,problem);
  const seen=new Set(),refs=new Set();
- for(const s of d.streams){
+ for(const [i,s] of d.streams.entries()){
    const parents=new Set(annual(s).map(g=>g.id));
-   for(const item of s.dates)if(!validDate(item.date,d.year))throw Error('Invalid date for this year.');
+   const at='streams['+i+'] '+s.title+': ';
+   for(const item of s.dates)ensure(validDate(item.date,d.year),at+item.date+' is not a date in '+d.year);
    for(const item of [s,...streamItems(s)]){
      if(item.ref){
        const key=item.ref.toUpperCase();
-       if(refs.has(key))throw Error('Duplicate reference.');
+       ensure(!refs.has(key),at+'the reference '+item.ref+' is used more than once');
        refs.add(key);
      }
-     if(seen.has(item.id))throw Error('Duplicate item ID.');
+     ensure(!seen.has(item.id),at+'the id '+item.id+' is used more than once');
      seen.add(item.id);
-     if(item.yearGoalId&&(!itemMonth(item)||!parents.has(item.yearGoalId)))throw Error('Invalid year goal link.');
+     ensure(!item.yearGoalId||itemMonth(item),at+'the year goal '+item.id+' must have a null yearGoalId');
+     ensure(!item.yearGoalId||parents.has(item.yearGoalId),at+item.id+' links to '+item.yearGoalId+', which is not a year goal in this stream');
    }
  }
  return d;

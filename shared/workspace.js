@@ -1,4 +1,37 @@
 // The workspace is local to this app. Backups always contain just one plan.
+// The VS Code extension replaces this module with vscode.js.
+const printPage = () => window.print();
+
+// Ask where to save a plan. Returns the chosen file name, or nothing if the user cancels.
+// Browsers that do not let pages open this dialog download the file instead.
+async function savePlanAs(name, label, plan) {
+  const text = JSON.stringify(plan, null, 2);
+  const type = 'application/json';
+  if (!window.showSaveFilePicker) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return;
+  }
+  let file;
+  try {
+    file = await window.showSaveFilePicker({
+      suggestedName: name,
+      types: [{ description: label, accept: { [type]: [name.slice(name.lastIndexOf('.'))] } }],
+    });
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+    throw error;
+  }
+  const writer = await file.createWritable();
+  await writer.write(text);
+  await writer.close();
+  return file.name;
+}
+
 function createWorkspace(key, parse, describe, activate, confirmClose) {
   const warning = $('#storageWarning');
   const bar = $('#fileTabs');
@@ -21,7 +54,7 @@ function createWorkspace(key, parse, describe, activate, confirmClose) {
     } catch {
       // Never overwrite an unreadable local copy with sample data.
       protectedCopy = true;
-      warning.textContent = 'Could not restore local data. Showing an example. Download each changed plan before leaving.';
+      warning.textContent = 'Could not restore local data. Showing an example. Save a copy of each changed plan before leaving.';
       warning.hidden = false;
       entries = [{ name: '', plan: example() }];
     }
@@ -38,7 +71,7 @@ function createWorkspace(key, parse, describe, activate, confirmClose) {
       localStorage.setItem(key, JSON.stringify(snapshot));
       warning.hidden = true;
     } catch (error) {
-      warning.textContent = 'Local save failed. Download each changed plan before leaving or reloading.';
+      warning.textContent = 'Local save failed. Save a copy of each changed plan before leaving or reloading.';
       warning.hidden = false;
       throw error;
     }

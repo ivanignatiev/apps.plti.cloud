@@ -9,6 +9,7 @@
 <style>/* STYLES */</style>
 </head>
 <body>
+<!-- WEB -->
 <header class="top">
   <div class="brand"><!-- WEEK ICON -->Week</div>
   <nav>
@@ -25,11 +26,11 @@
       <div class="panel">
         <button id="new" data-icon="filePlus">New week</button>
         <button id="load" data-icon="folder">Load files…</button>
-        <button id="save" data-icon="download">Save</button>
+        <button id="save" data-icon="download">Save…</button>
         <button id="clearBlocks" data-icon="trash">Clear blocks</button>
       </div>
     </details>
-    <input id="upload" type="file" multiple accept=".json,application/json" hidden>
+    <input id="upload" type="file" multiple accept=".jweek,.json,application/json" hidden>
     <div class="toggle" aria-label="Time format"><button id="h12">12h</button><button id="h24">24h</button></div>
     <button id="printMenu" class="outline" data-icon="printer" title="Print"><span>Print</span></button>
     <button id="add" class="primary" data-icon="plus" title="Add block"><span>Add block</span></button>
@@ -38,6 +39,7 @@
 </header>
 <div id="storageWarning" role="alert" hidden></div>
 <div id="fileTabs" role="group" aria-label="Open files" hidden></div>
+<!-- /WEB -->
 <main>
   <div id="planner">
     <section class="panel calendar" aria-label="Weekly calendar">
@@ -68,6 +70,7 @@
   </div>
   <section id="report" hidden></section>
 </main>
+<!-- WEB -->
 <!-- FOOTER -->
 <dialog id="aboutDialog" aria-labelledby="aboutTitle">
   <div class="dialogTitle">
@@ -80,6 +83,7 @@
     <p>AI generated the entire app under the direction of Ivan Ignatiev.</p>
   </div>
 </dialog>
+<!-- /WEB -->
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <dialog id="categoryDialog" aria-labelledby="categoryTitle">
   <form>

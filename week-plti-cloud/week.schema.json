@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Week v3",
+  "description": "A weekly plan. Unknown fields are ignored and removed when Week saves the file.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 3
+    },
+    "start": {
+      "description": "Date of day 0 as YYYY-MM-DD, from 1000-01-01 to 9999-12-25.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[1-9]\\d{3}-\\d{2}-\\d{2}$"
+    },
+    "number": {
+      "description": "Week number shown to the user.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 53
+    },
+    "hour12": {
+      "description": "True for the 12-hour clock, false for 24-hour time.",
+      "type": "boolean"
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 48
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "required": [
+          "name",
+          "color"
+        ]
+      }
+    },
+    "weekly": {
+      "description": "Notes for the week as an HTML fragment.",
+      "type": "string"
+    },
+    "daily": {
+      "description": "Notes for days 0 to 6 as HTML fragments.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Unique in the file.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "day": {
+            "description": "Days after the start date.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "allDay": {
+            "description": "True for a block without times. Its start and end are null.",
+            "type": "boolean"
+          },
+          "start": {
+            "description": "Minutes after midnight in steps of 15, from 390 to 1425. Null for an all-day block.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 390,
+            "maximum": 1425,
+            "multipleOf": 15
+          },
+          "end": {
+            "description": "Minutes after midnight in steps of 15, after start and up to 1440. Null for an all-day block.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 405,
+            "maximum": 1440,
+            "multipleOf": 15
+          },
+          "title": {
+            "description": "Plain text.",
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 200
+          },
+          "category": {
+            "description": "Position in categories, starting at 0. Null for Uncategorized.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 23
+          },
+          "description": {
+            "description": "HTML fragment. Repeats of a block normally share it.",
+            "type": "string"
+          },
+          "series": {
+            "description": "Shared by the repeats of a block, at most one on each day. Null for a single block.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "notes": {
+            "description": "Notes for this occurrence as an HTML fragment.",
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "allDay",
+          "start",
+          "end",
+          "title",
+          "category",
+          "description",
+          "series",
+          "notes",
+          "done"
+        ],
+        "if": {
+          "properties": {
+            "allDay": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "start": {
+              "type": "null"
+            },
+            "end": {
+              "type": "null"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "start": {
+              "type": "integer"
+            },
+            "end": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "version",
+    "start",
+    "number",
+    "hour12",
+    "categories",
+    "weekly",
+    "daily",
+    "blocks"
+  ]
+}

@@ -81,7 +81,7 @@ function openLink(area, range, changed) {
     <label>Text<input id="caption" value="` +
     esc(a?.textContent || range.toString()) +
     `" placeholder="Use address"></label>
-    <label>Address<input id="address" placeholder="https://example.com" required></label>
+    <label>Address<input id="address" placeholder="https://…" required></label>
     <footer><button type="button" class="outline">Cancel</button><button class="primary">Apply link</button></footer></form>`;
   const address = $('#address');
   address.value = a?.href || '';

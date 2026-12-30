@@ -4,6 +4,6 @@ import sys
 
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root.parent))
-from shared.bundle import build
+from shared.bundle import render, write
 
-build(root, "apps.plti.cloud")
+write(root / "dist" / "index.html", render(root, "apps.plti.cloud", styles=("footer.css",)))

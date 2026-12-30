@@ -18,7 +18,7 @@ const run = new Function(
   'setTimeout',
   'clearTimeout',
   match[1] +
-    '\nreturn {get plan(){return plan},$, $$,validate,reportHTML,editBlock,editCategories,editWeek,layout,time,weekNumber,autoLink,download,loadFile,sanitize};'
+    '\nreturn {get plan(){return plan},$, $$,validate,reportHTML,editBlock,editCategories,editWeek,layout,time,weekNumber,autoLink,saveWeek,loadFile,sanitize};'
 );
 function launch() {
   document.open();
@@ -292,12 +292,38 @@ URL.createObjectURL = (blob) => {
   return 'blob:https://week.invalid/backup';
 };
 env.HTMLAnchorElement.prototype.click = function () {
-  assert.equal(this.download, `week-${app.plan.start}-week-${app.plan.number}.json`);
+  assert.equal(this.download, `week-${app.plan.start}-week-${app.plan.number}.jweek`);
 };
-app.download();
+await app.saveWeek();
 URL.createObjectURL = original;
 const backup = JSON.parse(await file.text());
 assert.deepEqual(backup, app.plan);
+// With a save dialog, write to the chosen file. Cancel and errors leave the page unchanged.
+const picked = { text: '', closed: false };
+env.showSaveFilePicker = async (options) => {
+  assert.equal(options.suggestedName, `week-${app.plan.start}-week-${app.plan.number}.jweek`);
+  assert.deepEqual(options.types[0].accept, { 'application/json': ['.jweek'] });
+  return {
+    name: 'mine.jweek',
+    createWritable: async () => ({
+      write: async (text) => (picked.text += text),
+      close: async () => (picked.closed = true),
+    }),
+  };
+};
+await app.saveWeek();
+assert.deepEqual(JSON.parse(picked.text), app.plan);
+assert.ok(picked.closed);
+assert.equal($('#toast').textContent, 'Saved mine.jweek');
+$('#toast').textContent = '';
+for (const [name, message] of [['AbortError', ''], ['NotAllowedError', 'The file was not saved. Try another folder.']]) {
+  env.showSaveFilePicker = async () => {
+    throw Object.assign(Error(), { name });
+  };
+  await app.saveWeek();
+  assert.equal($('#toast').textContent, message);
+}
+delete env.showSaveFilePicker;
 $('#plannerTab').click();
 $('.editBlock').click();
 $('#delete').click();

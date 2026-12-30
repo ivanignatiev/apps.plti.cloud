@@ -1,0 +1,38 @@
+[
+  {
+    "id": "week",
+    "name": "Week",
+    "domain": "week.plti.cloud",
+    "description": "Plan your week and keep notes offline.",
+    "modules": ["icons", "model", "editor", "planner", "dialogs", "<host>", "app"],
+    "file": { "extension": "jweek", "label": "Week Plan", "schema": "week.schema.json" },
+    "skill": { "format": "FILE_FORMAT.md", "validator": "model" },
+    "commands": [
+      { "id": "planner", "title": "Planner", "icon": "calendar" },
+      { "id": "report", "title": "Weekly Report", "icon": "graph" },
+      { "id": "add", "title": "Add Block", "icon": "add" },
+      { "id": "print", "title": "Print…" },
+      { "id": "settings", "title": "Week Settings…" },
+      { "id": "clock", "title": "Switch 12/24-Hour Time" },
+      { "id": "clear", "title": "Clear Blocks…" }
+    ],
+    "statusCommand": "settings"
+  },
+  {
+    "id": "roadmap",
+    "name": "Roadmap",
+    "domain": "roadmap.plti.cloud",
+    "description": "Plan monthly milestones and track yearly goals offline.",
+    "modules": ["art", "data", "outline", "editor", "print", "<host>", "app"],
+    "file": { "extension": "jroadmap", "label": "Roadmap", "schema": "roadmap.schema.json" },
+    "skill": { "format": "FORMAT.md", "validator": "data" },
+    "commands": [
+      { "id": "roadmap", "title": "Roadmap", "icon": "map" },
+      { "id": "goals", "title": "Year Goals", "icon": "target" },
+      { "id": "report", "title": "Report", "icon": "graph" },
+      { "id": "print", "title": "Print…" },
+      { "id": "settings", "title": "Roadmap Settings…" }
+    ],
+    "statusCommand": "settings"
+  }
+]

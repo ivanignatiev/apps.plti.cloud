@@ -15,20 +15,19 @@ function toast(message){
  $('#toast').textContent=message;$('#toast').hidden=false;
  toastTimer=setTimeout(()=>$('#toast').hidden=true,3600);
 }
-function saveStatus(ok){
- $('#saveState').innerHTML=ok?icon('cloud')+'Saved locally':icon('download')+'Export to save';
- $('#saveState').classList.toggle('error',!ok);
-}
 function persist(){
  try{
    workspace.save();saveStatus(true);
  }catch{saveStatus(false)}
 }
 const workspace=createWorkspace(key,raw=>cleanState(validate(raw)),plan=>'Roadmap '+plan.year,
- next=>{
-   data=next;selectedGoals.clear();view=offset=0;update();
+ // The VS Code editor keeps the current view when a file changes underneath it.
+ (next,keepView=false)=>{
+   data=next;
+   if(!keepView){selectedGoals.clear();view=offset=0}
+   update();
  },
- (name,close)=>confirmAction('Close roadmap?',`Remove “${name}” from local storage? Export first to keep changes. Downloaded files are unaffected.`,'Close roadmap',close)
+ (name,close)=>confirmAction('Close roadmap?',`Remove “${name}” from local storage? Export first to keep changes. Files on your disk are unaffected.`,'Close roadmap',close)
 );
 data=workspace.restore();
 persist();
@@ -67,10 +66,8 @@ function render(){
  hideMenu();
  $('#yearNotes').classList.remove('expanded');
  updateTitle();
- $('#views').innerHTML=views.map((v,i)=>button('view',icon(['roadmap','target','report'][i])+v,i===view?'selected':'',`data-view="${i}" ${i===view?'aria-current="page"':''}`)).join('');
- $('#files').innerHTML=icon('file')+' File '+icon('down',14);
- $('#actions').innerHTML=`<h1>${['Year roadmap','Year goals','Year report'][view]}</h1>
- ${button('year',data.year+icon('edit',14),'year','title="Edit year"')}
+ renderHeader();
+ $('#actions').innerHTML=`${heading()}
  <div class="spacer"></div><div class="controls">${controls()}</div>`;
  $('#content').innerHTML=[roadmap,yearGoals,report][view]();
  const notes=$('#yearNotes');
@@ -589,15 +586,13 @@ function menu(anchor,html){
  popup.style.left=Math.max(8,Math.min(innerWidth-popup.offsetWidth-8,r.right-popup.offsetWidth))+'px';
  popup.style.top=(r.bottom+popup.offsetHeight+12<innerHeight?r.bottom+6:Math.max(8,r.top-popup.offsetHeight-6))+'px';
 }
-function exportPlan(){
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
- a.download='Roadmap-'+data.year+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+function showView(index){
+ view=index;render();
 }
-$('#load').onchange=async e=>{
- const rejected=await workspace.open(e.target);
- if(rejected.length)toast('Invalid Roadmap JSON. Skipped '+rejected.join(', ')+'.');
-};
+function printRoadmap(slides){
+ prepareRoadmapPrint(slides);
+ printPage();
+}
 function moveRoadmapItem(from,group,item,index){
  const label=!item?'stream':group==='dates'?'key date':group==='comments'?'comment':item.month?'monthly goal':'year goal';
  const linked=item?.month===null?linkedItems(from,item.id):[];
@@ -650,21 +645,17 @@ function monthMenu(){
 function reorder(s,index){
  data.streams.splice(data.streams.indexOf(s),1);data.streams.splice(index,0,s);update();
 }
-const aboutDialog=$('#aboutDialog');
-$('#about').onclick=()=>aboutDialog.showModal();
-$('#aboutDialog button').innerHTML=icon('close');
-$('#aboutDialog button').onclick=()=>aboutDialog.close();
+const option=(act,i,t,cl='',attrs='')=>button(act,icon(i,16)+t,cl,attrs);
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');
  if(!b||(b.closest('dialog')&&b.dataset.act!=='cancel'))return;
  const {act,stream:id,goal:gid,month}=b.dataset,s=stream(id),g=goal(s,gid);
- const option=(a,i,t,cl='',attrs='')=>button(a,icon(i,16)+t,cl,attrs);
  const old=!popup.hidden&&popup.dataset.open===act&&popup.dataset.anchor===(id||'')&&!popup.contains(b);
  hideMenu();popup.dataset.open=act;popup.dataset.anchor=id||'';
  if(old)return;
  switch(act){
  case 'cancel':modal.close();break;
- case 'view':view=+b.dataset.view;render();break;
+ case 'view':showView(+b.dataset.view);break;
  case 'year':case 'rename':inlineEdit(b,s);break;
  case 'streams':streamMenu();break;
  case 'streamOption':s.hidden=!s.hidden;update();streamMenu();break;
@@ -678,18 +669,6 @@ document.addEventListener('click',e=>{
  }
  case 'addDate':dateForm(s||defaultStream(),+month||initialMonth());break;
  case 'editDate':dateForm(s,null,s.dates.find(item=>item.id===b.dataset.date));break;
- case 'files':menu(b,option('newFile','plus','New roadmap')+option('export','download','Export JSON')+option('import','upload','Open JSON files…')+
-   '<hr><div class="menuTitle">Print roadmap</div>'+
-   option('printA4','print','A4 landscape…')+option('printSlides','report','16:9 presentation PDF…')+
-   '<p class="printHint">Includes goals and colored comments for all streams and months, even hidden ones. Choose Save as PDF in the print dialog for slides.</p><hr>'+
-   option('reset','reset','Reset this roadmap…','red'));break;
- case 'printA4':case 'printSlides':
-   prepareRoadmapPrint(act==='printSlides');
-   window.print();break;
- case 'export':exportPlan();break;
- case 'import':$('#load').click();break;
- case 'newFile':workspace.create(blank(data.year));break;
- case 'reset':confirmAction('Reset this roadmap?','This permanently clears all streams, key dates, goals, comments and notes in this tab. Export a copy first to keep your work.','Reset roadmap',()=>workspace.replace(blank(data.year)));break;
  case 'months':monthMenu();break;
  case 'hide':changeMonth(+month);break;
  case 'monthOption':changeMonth(+month);monthMenu();popup.dataset.open='months';break;
@@ -719,7 +698,7 @@ document.addEventListener('click',e=>{
  case 'addCell':goalForm(s,+month);break;
  case 'editGoal':goalForm(s,g.month,g);break;
  case 'toggle':g.status=g.status==='done'?'planned':'done';update();break;
- case 'print':window.print();break;
+ case 'print':printPage();break;
  case 'notes':
    notesOpen=!notesOpen;layoutNotes();
    if(view===0)window.onresize();
@@ -727,6 +706,7 @@ document.addEventListener('click',e=>{
    else $('[data-act="notes"]').focus({preventScroll:true});
    break;
  case 'expand':$('#yearNotes').classList.toggle('expanded');$('#yearNotes .rich').focus({preventScroll:true});break;
+ default:headerAction(act,b);
  }
 });
 document.addEventListener('pointerdown',e=>{if(!popup.contains(e.target)&&!e.target.closest('[data-act="months"],[data-act="streams"],[data-act="files"],[data-act="streamMenu"]'))hideMenu()});

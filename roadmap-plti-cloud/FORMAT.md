@@ -1,6 +1,6 @@
 # Roadmap backup format, version 4
 
-Roadmap stores one calendar year in a UTF-8 JSON object. The exported filename defaults to `Roadmap-YYYY.json`. Browser storage under `yearline.v4` accepts a single plan as before. For multiple plans or a named file it stores `{"workspace":1,"active":0,"files":[{"name":"…","plan":…}]}` with a zero-based active index. The app validates each plan on restore and writes both sides of a move together. Exports contain only the active plan. A filename carries no data.
+Roadmap stores one calendar year in a UTF-8 JSON object. The exported filename defaults to `Roadmap-YYYY.jroadmap`. Browser storage under `yearline.v4` accepts a single plan as before. For multiple plans or a named file it stores `{"workspace":1,"active":0,"files":[{"name":"…","plan":…}]}` with a zero-based active index. The app validates each plan on restore and writes both sides of a move together. Exports contain only the active plan. A filename carries no data.
 
 [roadmap.schema.json](roadmap.schema.json) is the structural specification and is embedded in the application at build time. Fields are required unless marked optional. Additional fields are rejected. Object key order and indentation have no meaning.
 

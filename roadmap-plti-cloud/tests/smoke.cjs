@@ -16,9 +16,9 @@ function captureExport(win,year){
  let download;
  win.URL.createObjectURL=blob=>{download=blob;return 'blob:test'};
  win.URL.revokeObjectURL=()=>{};
- win.HTMLAnchorElement.prototype.click=function(){assert.equal(this.download,'Roadmap-'+year+'.json');};
+ win.HTMLAnchorElement.prototype.click=function(){assert.equal(this.download,'Roadmap-'+year+'.jroadmap');};
  const realTimeout=win.setTimeout;
- win.setTimeout=(fn,ms)=>realTimeout.call(win,fn,ms===30000?0:ms);
+ win.setTimeout=(fn,ms)=>realTimeout.call(win,fn,ms===60000?0:ms);
  win.document.querySelector('#files').click();
  win.document.querySelector('[data-act="export"]').click();
  win.setTimeout=realTimeout;
@@ -482,6 +482,16 @@ assert.equal(stored(),saved);
 console.log('PASS: A4 and widescreen roadmap printing, hidden items, cleanup and report isolation');
 const download=captureExport(win,2031);
 assert.deepEqual(JSON.parse(await download.text()),JSON.parse(saved));
+let exported;
+win.showSaveFilePicker=async options=>{
+ assert.equal(options.suggestedName,'Roadmap-2031.jroadmap');
+ return {name:'mine.jroadmap',createWritable:async()=>({write:async text=>{exported=text},close:async()=>{}})};
+};
+act('files');act('export');
+await new Promise(resolve=>setTimeout(resolve));
+assert.deepEqual(JSON.parse(exported),JSON.parse(saved));
+assert.equal($('#toast').textContent,'Exported mine.jroadmap');
+delete win.showSaveFilePicker;
 const reload=openPlan(saved);
 assert.equal(JSON.stringify(reload.api.getData()),saved);
 act('files');act('reset');click('#apply');

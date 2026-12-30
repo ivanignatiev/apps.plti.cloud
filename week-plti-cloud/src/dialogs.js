@@ -173,10 +173,10 @@ function clearBlocks() {
       render();
       notify('All blocks cleared');
     },
-    '<button type="button" class="saveCopy">Save current</button>',
+    '',
     'clearDialog'
   );
-  $('.saveCopy').onclick = download;
+  offerBackup();
   $('#modal footer .cancel').focus();
 }
 function editCategories() {

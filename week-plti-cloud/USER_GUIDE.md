@@ -9,11 +9,11 @@
 
 Click the **Week** number above the calendar to adjust dates without clearing your work. The seven columns stay in order, so a block in the first column stays in the first column even if you change the starting weekday.
 
-To start the schedule over for the same dates, choose **File → Clear blocks**. Use **Save current** to download a copy if needed, then confirm **Clear blocks**. This removes every block, including its description and occurrence notes. The week number, dates, daily and weekly notes, categories and clock preference stay in place.
+To start the schedule over for the same dates, choose **File → Clear blocks**. Use **Save current…** to save a copy if needed, then confirm **Clear blocks**. This removes every block, including its description and occurrence notes. The week number, dates, daily and weekly notes, categories and clock preference stay in place.
 
 ## Move blocks between weeks
 
-Choose **File → Load files…** and select one or more Week JSON files. Each valid file opens in its own tab. You can also load another file later. Select a tab to switch weeks.
+Choose **File → Load files…** and select one or more `.jweek` or `.json` files. Each valid file opens in its own tab. You can also load another file later. Select a tab to switch weeks.
 
 Drag a block onto a different tab, or open the block and select **Save & move…**. This button saves your edits before opening the move dialog. Pick a destination week and day, then select **Move block**. The app opens the destination week.
 
@@ -84,8 +84,8 @@ This development build opens version 3 plans only. Earlier plans in browser stor
 
 **Saved locally** means the browser accepted all open weeks and the active tab in local storage. Private browsing, clearing site data, renaming or moving the HTML file, and switching browser profiles can affect this storage. Keep the app in one browser tab and use its file tabs to switch weeks.
 
-1. Choose **File → Save** to download the active week as an unencrypted `.json` file. After a move, save both changed weeks. The original files on disk stay unchanged.
+1. Choose **File → Save…**, then choose a name and folder for the active week. The `.jweek` file is not encrypted. After a move, save both changed weeks. Files that you loaded change only if you choose to replace them. Browsers that do not let pages open this dialog, such as Firefox and Safari, download the file instead. To choose the folder there, turn on the browser setting that asks where to save each file.
 2. Use **×** on a tab to close it. Confirming removes that week from browser storage. At least one week stays open.
 3. To reuse a saved plan for a different week, load it, click the week number and adjust the date. Save a new copy.
 
-If storage is unavailable or full, keep the page open and use **File → Save** before closing it. An invalid file will leave your current plan unchanged.
+If storage is unavailable or full, keep the page open and use **File → Save…** before closing it. An invalid file will leave your current plan unchanged.
