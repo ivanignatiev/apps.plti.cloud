@@ -6,6 +6,8 @@ import re
 from sys import argv
 
 shared = Path(__file__).resolve().parent
+# Every file built in this run. release.py collects them.
+written = []
 
 
 def read(path):
@@ -92,6 +94,7 @@ def write(target, content):
     else:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+        written.append(target)
 
 
 def build_app(app_id):

@@ -25,4 +25,16 @@ python3 vscode/build.py
 
 Each web project produces a self-contained `dist/index.html` in its own directory. Each app also copies the JSON Schema of its files to `dist/`. Open the page directly in a browser or serve it as a static page. The extension is built in `vscode/dist/`. Append `--check` to any command to verify that the output is current.
 
+## Release
+
+Build all web apps and the packaged extension into one folder. This needs Node.js 22.12 or later. Install the packaging tools once with `npm ci --prefix vscode`.
+
+```sh
+python3 release.py
+```
+
+The output goes to `dist/vYYYY-MM-DD-BUILDNUMBER/`, for example `dist/v2026-12-31-1/`. It has one folder for each web project, ready for static hosting, and `vscode/` with the `.vsix` file. The build number starts at 1 each day and continues after existing release folders and Git tags. The script builds the current working files, including uncommitted changes. It does not run the tests, or change the [extension version](vscode/DEVELOPMENT.md#each-release).
+
+## Add an app
+
 To add an app to both the catalog and the extension, register it in [shared/apps.json](shared/apps.json) and follow [Add an app](vscode/DEVELOPMENT.md#add-an-app). Rebuild all projects after changing shared files.

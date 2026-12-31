@@ -57,7 +57,7 @@ The package is self-contained. It has no dependencies and no external addresses,
 ### Each release
 
 1. Update `version` in [package.json](package.json) and add an entry to [CHANGELOG.md](CHANGELOG.md).
-2. Run all the tests above, then `npm run package`.
+2. Run all the tests above, then `npm run package`. To release the web apps too, run `python3 release.py` from the repository root instead. It also copies the `.vsix` to `dist/vYYYY-MM-DD-BUILDNUMBER/vscode/`.
 3. Upload the `.vsix` from `dist/` on the [publisher page](https://marketplace.visualstudio.com/manage). To publish from the command line instead, sign in once with `npx vsce login <publisher>`, then run:
 
    ```sh
