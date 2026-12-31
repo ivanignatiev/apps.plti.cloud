@@ -27,7 +27,11 @@ const blank = (app) => {
   page.win.close();
   return text;
 };
-const rename = { week: { weekly: 'Changed <b>outside</b>' }, roadmap: { notes: 'Changed <b>outside</b>' } };
+const rename = {
+  week: { weekly: 'Changed <b>outside</b>' },
+  roadmap: { notes: 'Changed <b>outside</b>' },
+  mindmap: { nodes: [{ id: 'root', parent: null, title: 'Ideas', notes: 'Changed <b>outside</b>' }] },
+};
 
 for (const app of apps) {
   test(`${app.name}: every registered command exists`, () => {
@@ -94,7 +98,16 @@ for (const app of apps) {
     page.win.close();
   });
 
-  test(`${app.name}: printing sends a page without scripts`, () => {
+  if (app.commands.some(({ id }) => id === 'markdown')) {
+    test(`${app.name}: exports its outline as Markdown`, () => {
+      const page = open(app, blank(app));
+      page.send({ type: 'command', id: 'markdown' });
+      assert.match(page.take('markdown')[0].text, /^# Central topic/);
+      page.win.close();
+    });
+  }
+
+  if (app.commands.some(({ id }) => id === 'print')) test(`${app.name}: printing sends a page without scripts`, () => {
     const page = open(app, blank(app));
     page.send({ type: 'command', id: 'print' });
     const [{ items }] = page.take('pick');

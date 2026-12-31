@@ -1,18 +1,19 @@
 ---
 name: productivity-apps
-description: Create, edit and check .jweek weekly plans and .jroadmap yearly roadmaps for the Productivity Apps VS Code extension. Use when the user asks to plan a week, schedule time blocks, build a yearly roadmap, set goals, milestones or deadlines, turn notes, tasks or a calendar into a plan, or change an existing .jweek or .jroadmap file.
+description: Create, edit and check .jweek weekly plans, .jroadmap yearly roadmaps and .jmindmap mind maps for the Productivity Apps VS Code extension. Use when the user asks to brainstorm or structure ideas in a mind map, plan a week, schedule time blocks, build a yearly roadmap, set goals, milestones or deadlines, turn notes, tasks or a calendar into a plan, or change an existing .jweek, .jroadmap or .jmindmap file.
 ---
 
 # Productivity Apps files
 
-Both file types are plain JSON that the user opens in a visual editor.
+All file types are plain JSON that the user opens in a visual editor.
 
 | File | Holds | Format |
 | --- | --- | --- |
 | `*.jweek` | Seven days of time blocks, categories and notes | [references/week.md](references/week.md) |
 | `*.jroadmap` | One year of streams, year goals, monthly goals, key dates and comments | [references/roadmap.md](references/roadmap.md) |
+| `*.jmindmap` | Topics, branches, relationships and summaries | [references/mindmap.md](references/mindmap.md) |
 
-Use a week for things with a day or time. Use a roadmap for things with a month or a date in a longer plan. If the user wants several weeks, create one file for each week.
+Use a mind map for brainstorming. Use a week for things with a day or time. Use a roadmap for things with a month or a date in a longer plan. If the user wants several weeks, create one file for each week.
 
 ## Workflow
 
@@ -22,7 +23,7 @@ Use a week for things with a day or time. Use a roadmap for things with a month 
 4. Check every file you wrote. Run this from the folder of this skill, with full paths to the files:
 
    ```sh
-   node scripts/validate.cjs /path/to/plan.jweek /path/to/plan.jroadmap
+   node scripts/validate.cjs /path/to/plan.jweek /path/to/plan.jroadmap /path/to/ideas.jmindmap
    ```
 
    It prints `OK` or the first problem with its location. Fix the problem and run it again until every file is `OK`. Without Node.js, compare the file with the rules below and tell the user that you could not run the check.
@@ -30,16 +31,16 @@ Use a week for things with a day or time. Use a roadmap for things with a month 
 
 If the user already has the file open with unsaved changes, ask them to save it before you write.
 
-An empty file is valid. It opens as a blank plan for the current week or year.
+An empty file is valid. It opens as a blank plan or map.
 
-## Rules for both types
+## Rules for all files
 
 - Every field in the reference is required unless it is marked optional. Use `""`, `[]` or `null` for empty values. Do not leave the field out.
 - Use short, readable identifiers with letters, digits, hyphens or underscores, such as `standup-mon`. Each `id` must be unique in the file.
 - Titles are plain text. Notes and week descriptions are HTML, not Markdown. Write `<b>`, `<ul><li>` and `<div>`, and escape `&`, `<` and `>` in ordinary text.
 - Do not invent commitments, dates or progress. Ask, or leave the item out. Set items as done only if the user says so.
 
-Checklists differ between the two types:
+Planner checklist formats:
 
 | Type | Checklist with one checked item |
 | --- | --- |
@@ -70,3 +71,10 @@ Default categories: Deep work `#16b398`, Meetings `#9271e9`, Personal `#f39546`,
 - Three to five streams with a few year goals each are easier to read than many small ones.
 
 Stream colors: `#8756dc`, `#367be5`, `#18996c`, `#df8b16`, `#e6638a`, `#16a6b0`, `#e5623c`, `#7166d9`, `#577187`.
+
+## Mindmap rules
+
+- Read [references/mindmap.md](references/mindmap.md) and [references/mindmap.schema.json](references/mindmap.schema.json). Use version 1 and include both relationship and summary arrays even when empty.
+- Include exactly one topic with ID `root` and null parent. Other null parents are floating topics. Reference existing IDs, avoid parent cycles and keep siblings in display order.
+- Omit `todo` for ordinary topics. False denotes an unfinished task. Parent progress comes from terminal tasks. Omit optional fields when unused.
+- Use one emoji per topic at most. Use only the note tags in the format reference. Links go in the topic URL field.

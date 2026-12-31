@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Mindmap</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<!-- WEB -->
+<header>
+  <div class="brand"><!-- MINDMAP ICON -->Mindmap</div>
+  <nav aria-label="Views">
+    <button data-act="map" data-icon="map">Map</button>
+    <button data-act="outline" data-icon="list">Outline</button>
+  </nav>
+  <span class="space"></span>
+  <span id="saveState" role="status"></span>
+  <button id="newMap" data-act="new" data-icon="plus" title="New blank map" aria-label="New blank map"><span>New map</span></button>
+  <button data-act="file" data-icon="file" aria-haspopup="true">File</button>
+</header>
+<div id="storageWarning" role="alert" hidden></div>
+<div id="fileTabs" role="group" aria-label="Open files" hidden></div>
+<!-- /WEB -->
+<main>
+  <section id="surface" aria-label="Mindmap editor">
+    <div id="canvas" tabindex="0" aria-label="Map canvas">
+      <div id="world"><svg id="edges" width="1" height="1" aria-hidden="true"></svg><div id="topics"></div><div id="labels"></div></div>
+      <div id="marquee" hidden></div>
+    </div>
+    <div id="outline" hidden></div>
+    <div id="tools">
+      <div class="bar" id="history">
+        <button data-act="undo" data-icon="undo" title="Undo (Ctrl/⌘ Z)"></button>
+        <button data-act="redo" data-icon="redo" title="Redo (Ctrl/⌘ Shift Z)"></button>
+        <i></i>
+        <button data-act="select" data-icon="select" aria-pressed="false" title="Select multiple topics by clicking or dragging a box"><span>Select</span></button>
+      </div>
+      <div class="bar" id="insert">
+        <div class="split">
+          <button data-act="child" data-icon="plus" title="Add child topic (Tab)"><span>Add topic</span></button>
+          <button data-act="addMenu" data-icon="down" title="More ways to add a topic"></button>
+        </div>
+        <button data-act="floating" data-icon="floating" title="Floating topic"><span>Floating</span></button>
+        <button data-act="relationship" data-icon="connect" title="Create relationship"><span>Relationship</span></button>
+        <button data-act="summary" data-icon="summary" title="Summarize selected topics"><span>Summary</span></button>
+        <i></i>
+        <button data-act="style" data-icon="palette" title="Map style"><span>Map style</span></button>
+      </div>
+      <div class="bar" id="viewTools">
+        <button data-act="search" data-icon="search" title="Search (Ctrl/⌘ F)"></button>
+        <button data-act="details" data-icon="panel" title="Topic details"></button>
+      </div>
+    </div>
+    <div class="bar" id="finder" hidden>
+      <input id="query" type="search" placeholder="Find topics or notes" aria-label="Find topics or notes">
+      <small id="result" aria-live="polite"></small>
+      <button data-act="prev" data-icon="up" title="Previous result"></button>
+      <button data-act="next" data-icon="down" title="Next result"></button>
+      <button data-act="endSearch" data-icon="close" title="Close search"></button>
+    </div>
+    <div class="bar" id="quick" hidden></div>
+    <div class="bar" id="zoom">
+      <button data-act="out" data-icon="minus" title="Zoom out"></button>
+      <button data-act="resetZoom" title="Actual size">100%</button>
+      <button data-act="in" data-icon="plus" title="Zoom in"></button>
+      <i></i>
+      <button data-act="fit" data-icon="fit" title="Fit to screen (1)"></button>
+      <button data-act="center" data-icon="center" title="Back to central topic (Home)"></button>
+    </div>
+    <div class="bar" id="help"><button data-act="help" data-icon="keyboard" title="Keyboard shortcuts (?)"><span>Shortcuts</span></button></div>
+    <div id="hint" role="status" hidden></div>
+  </section>
+  <aside hidden aria-label="Inspector">
+    <div class="row"><h2></h2><span class="space"></span><button data-act="hidePanel" data-icon="close" title="Close panel"></button></div>
+    <div id="properties"></div>
+    <section id="notes">
+      <div class="row"><h3>Notes</h3><span class="space"></span>
+        <button data-format="bold" title="Bold"><b>B</b></button>
+        <button data-format="italic" title="Italic"><em>I</em></button>
+        <button data-format="underline" title="Underline"><u>U</u></button>
+        <button data-format="insertUnorderedList" data-icon="list" title="Bulleted list"></button>
+        <button data-format="insertOrderedList" data-icon="ordered" title="Numbered list"></button>
+      </div>
+      <div class="rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Topic notes" data-placeholder="Write a note…"></div>
+    </section>
+  </aside>
+</main>
+<!-- WEB -->
+<!-- FOOTER -->
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="row"><h2 id="aboutTitle">About Mindmap</h2><span class="space"></span><button data-act="cancel" data-icon="close" title="Close"></button></div>
+  <p>Brainstorm on a map or organize the same ideas in an outline. Double-click a topic to rename it. Tab adds a child and Enter adds a sibling.</p>
+  <p>Your maps stay in this browser. Use File → Save as… to keep a separate copy. Open the saved HTML page to work offline.</p>
+</dialog>
+<input type="file" multiple accept=".jmindmap,.json,application/json" id="load" hidden>
+<!-- /WEB -->
+<div id="styleOptions" role="listbox" hidden></div>
+<div id="menu" hidden></div>
+<dialog id="modal"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+/* SCRIPT */
+</script>
+</body>
+</html>

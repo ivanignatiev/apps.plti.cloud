@@ -17,6 +17,47 @@ const ajv = new Ajv({ strict: true, allowUnionTypes: true, formats: { date: isDa
 
 // Each edit changes the example of the format document. The schema and the app must agree on the result.
 const edits = {
+  mindmap: {
+    accepted: [
+      (p) => (p.nodes[0].layout = 'fishbone'),
+      (p) => (p.nodes[1].color = 'inherit'),
+      (p) => (p.newTopic = { shape: 'pill', border: 'double' }),
+      (p) => (p.schemes = [{ name: 'Spring', colors: ['#ff4433', '#42EE00'] }]),
+      (p) => (p.nodes[1].collapsed = true),
+      (p) => (p.nodes[1].x = -2.5),
+      (p) => Object.assign(p, { layout: 'org', border: 'dotted', shape: 'ellipse' }),
+      (p) => Object.assign(p.nodes[1], { layout: 'org', border: 'double', shape: 'leaf' }),
+      (p) => Object.assign(p.relationships[0], { labelX: -45, labelY: 10.5 }),
+    ],
+    rejected: [
+      (p) => (p.version = 2),
+      (p) => (p.nodes = []),
+      (p) => (p.nodes[0].parent = 'prep'),
+      (p) => (p.palette = ['green']),
+      (p) => (p.palette = ['inherit']),
+      (p) => (p.nodes[1].color = 'blue'),
+      (p) => (p.newTopic = { shape: 'octagon' }),
+      (p) => (p.newTopic = { border: 'solid', layout: 'org' }),
+      (p) => (p.schemes = [{ name: '  ', colors: ['#ff4433'] }]),
+      (p) => (p.schemes = [{ name: 'Spring', colors: [] }]),
+      (p) => (p.schemes = [{ name: 'Spring', colors: Array(13).fill('#ff4433') }]),
+      (p) => (p.nodes[1].id = '!'),
+      (p) => (p.nodes[1].title = '  '),
+      (p) => (p.nodes[1].layout = 'radial'),
+      (p) => (p.nodes[1].border = 'thick'),
+      (p) => (p.border = 'custom'),
+      (p) => (p.nodes[1].shape = 'box'),
+      (p) => (p.shape = 'triangle'),
+      (p) => (p.relationships[0].labelX = -10000001),
+      (p) => (p.relationships[0].labelY = 'up'),
+      (p) => (p.layout = 'folders'),
+      (p) => (p.nodes[1].url = 'javascript:alert(1)'),
+      (p) => (p.nodes[1].todo = 1),
+      (p) => (p.nodes[1].extra = true),
+      (p) => delete p.relationships[0].from,
+      (p) => (p.summaries[0].ids = ['pack', 'pack']),
+    ],
+  },
   week: {
     accepted: [
       (p) => (p.extra = 1),

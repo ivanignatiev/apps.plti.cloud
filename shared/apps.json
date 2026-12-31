@@ -34,5 +34,23 @@
       { "id": "settings", "title": "Roadmap Settings…" }
     ],
     "statusCommand": "settings"
+  },
+  {
+    "id": "mindmap",
+    "name": "Mindmap",
+    "domain": "mindmap.plti.cloud",
+    "description": "Brainstorm and organize ideas in colorful mind maps offline.",
+    "modules": ["model", "ui", "layout", "outline", "styles", "colors", "<host>", "app", "interactions"],
+    "file": { "extension": "jmindmap", "label": "Mind Map", "schema": "mindmap.schema.json" },
+    "skill": { "format": "FORMAT.md", "validator": "model" },
+    "commands": [
+      { "id": "map", "title": "Mind Map", "icon": "type-hierarchy" },
+      { "id": "outline", "title": "Outline", "icon": "list-tree" },
+      { "id": "add", "title": "Add Topic", "icon": "add" },
+      { "id": "fit", "title": "Fit to Screen" },
+      { "id": "style", "title": "Map Style…" },
+      { "id": "markdown", "title": "Export Markdown…" }
+    ],
+    "statusCommand": "fit"
   }
 ]

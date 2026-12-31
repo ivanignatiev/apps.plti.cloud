@@ -53,6 +53,11 @@ class PlanEditor {
         break;
       case 'pick':
         return this.pick(message.items);
+      case 'markdown':
+        if (this.app.id === 'mindmap' && typeof message.text === 'string') {
+          return this.enqueue(() => this.exportMarkdown(message.text));
+        }
+        break;
       case 'print':
         return this.print(message.html);
       case 'openText':
@@ -114,6 +119,22 @@ class PlanEditor {
     const options = items.map((label, index) => ({ label, index }));
     const choice = await vscode.window.showQuickPick(options, { title: this.app.name });
     if (choice) this.post({ type: 'picked', index: choice.index });
+  }
+
+  async exportMarkdown(text) {
+    const source = this.document.uri;
+    const name = path.posix.basename(source.path, '.jmindmap') + '.md';
+    const folder = this.document.isUntitled
+      ? vscode.workspace.workspaceFolders?.[0]?.uri ?? vscode.Uri.file(os.homedir())
+      : vscode.Uri.joinPath(source, '..');
+    const target = await vscode.window.showSaveDialog({
+      title: 'Export Markdown',
+      defaultUri: vscode.Uri.joinPath(folder, name),
+      filters: { Markdown: ['md'] },
+    });
+    if (!target) return;
+    if (!target.path.toLowerCase().endsWith('.md')) throw Error('Choose a file ending in .md.');
+    await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(text));
   }
 
   async print(html) {

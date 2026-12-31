@@ -22,7 +22,7 @@ npm run test:vscode    # the extension in a real, isolated VS Code
 
 `npm run test:vscode` downloads VS Code the first time and opens a window for a few seconds. Set `VSCODE_VERSION=1.90.0` to test the oldest supported version. Set `VSCODE_PATH` to the VS Code executable to use an installed copy instead.
 
-Run the [Week](../week-plti-cloud/README.md#checks) and [Roadmap](../roadmap-plti-cloud/README.md#build-from-source) tests too after you change an app or a shared file.
+Run the [Week](../week-plti-cloud/README.md#checks), [Roadmap](../roadmap-plti-cloud/README.md#build-from-source) and [Mindmap](../mindmap-plti-cloud/README.md#build-and-check) tests too after you change an app or a shared file.
 
 ### Try it by hand
 
@@ -40,7 +40,7 @@ Before a release, check these in each app:
 2. Undo and redo an edit, and undo text while you type a note.
 3. Open two files of the same type and switch between them.
 4. Change a file in a text editor or with Git while it is open in the app.
-5. Run **Print…** and check the preview in the browser.
+5. Run **Print…** and check the preview in the browser for planners. In Mindmap, run **Export Markdown…** and check the outline.
 6. Ask the VS Code chat agent to create a plan. Check that it uses the `productivity-apps` skill and that the file opens.
 
 ## Publish

@@ -12,5 +12,6 @@ __pycache__/
 .DS_Store
 npm-debug.log*
 
-# Personal roadmap backups
+# Personal app backups
 /roadmap-plti-cloud/exports/
+/mindmap-plti-cloud/exports/

@@ -5,7 +5,8 @@ This is the monorepo for [apps.plti.cloud](https://apps.plti.cloud). Its first a
 - [apps-plti-cloud](apps-plti-cloud/) builds the app catalog.
 - [week-plti-cloud](week-plti-cloud/) builds Week. See the [user guide](week-plti-cloud/USER_GUIDE.md) for planning, saving and printing a week.
 - [roadmap-plti-cloud](roadmap-plti-cloud/) builds [Roadmap](https://roadmap.plti.cloud), an offline yearly planner. See the [user guide](roadmap-plti-cloud/USER_GUIDE.md) for goals, milestones and reports.
-- [vscode](vscode/) builds the [Productivity Apps](vscode/README.md) extension, which opens `.jweek` and `.jroadmap` files in VS Code and includes an [agent skill](vscode/skills/productivity-apps/SKILL.md) that creates them. See the [development guide](vscode/DEVELOPMENT.md) to test and publish it.
+- [mindmap-plti-cloud](mindmap-plti-cloud/) builds [Mindmap](https://mindmap.plti.cloud), an offline mind map editor. See the [user guide](mindmap-plti-cloud/USER_GUIDE.md) for brainstorming and exporting outlines.
+- [vscode](vscode/) builds the [Productivity Apps](vscode/README.md) extension, which opens `.jweek`, `.jroadmap` and `.jmindmap` files in VS Code and includes an [agent skill](vscode/skills/productivity-apps/SKILL.md) that creates them. See the [development guide](vscode/DEVELOPMENT.md) to test and publish it.
 - [shared](shared/) contains the app registry, build helper, web and VS Code hosts, footer and icons.
 
 ## Build
@@ -16,6 +17,7 @@ Run the commands from the repository root with Python 3. No package installation
 python3 apps-plti-cloud/build.py
 python3 week-plti-cloud/build.py
 python3 roadmap-plti-cloud/build.py
+python3 mindmap-plti-cloud/build.py
 python3 vscode/build.py
 ```
 

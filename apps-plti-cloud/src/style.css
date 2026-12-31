@@ -68,6 +68,9 @@ nav {
 .icon.roadmap {
   background: #fff0e8;
 }
+.icon.mindmap {
+  background: #efebff;
+}
 .app strong {
   display: block;
   font-size: 22px;

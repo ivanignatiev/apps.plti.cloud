@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mindmap v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "palette", "nodes", "relationships", "summaries"],
+  "properties": {
+    "version": { "const": 1 },
+    "layout": { "$ref": "#/$defs/layout" },
+    "border": { "$ref": "#/$defs/border" },
+    "shape": { "$ref": "#/$defs/shape" },
+    "newTopic": {
+      "type": "object", "additionalProperties": false, "required": [],
+      "properties": {
+        "shape": { "$ref": "#/$defs/shape" }, "border": { "$ref": "#/$defs/border" }
+      }
+    },
+    "palette": { "$ref": "#/$defs/palette" },
+    "schemes": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "colors"],
+        "properties": {
+          "name": { "$ref": "#/$defs/title" },
+          "colors": { "$ref": "#/$defs/palette" }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array", "minItems": 1,
+      "contains": {
+        "type": "object",
+        "required": ["id", "parent"],
+        "properties": { "id": { "const": "root" }, "parent": { "type": "null" } }
+      },
+      "maxContains": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "parent", "title"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "parent": { "anyOf": [ { "type": "null" }, { "$ref": "#/$defs/id" } ] },
+          "title": { "$ref": "#/$defs/title" },
+          "notes": { "type": "string" },
+          "emoji": { "type": "string", "format": "single-emoji" },
+          "url": { "type": "string", "pattern": "^https?://[^\\s<>]+$" },
+          "todo": { "type": "boolean" },
+          "collapsed": { "type": "boolean" },
+          "color": { "type": "string", "pattern": "^(inherit|#[a-fA-F0-9]{6})$" },
+          "layout": { "$ref": "#/$defs/layout" },
+          "border": { "$ref": "#/$defs/border" },
+          "shape": { "$ref": "#/$defs/shape" },
+          "side": { "enum": [-1, 1] },
+          "x": { "$ref": "#/$defs/position" },
+          "y": { "$ref": "#/$defs/position" }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["from", "to", "label"],
+        "properties": {
+          "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" }, "label": { "type": "string" },
+          "labelX": { "$ref": "#/$defs/position" }, "labelY": { "$ref": "#/$defs/position" }
+        }
+      }
+    },
+    "summaries": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["ids", "label"],
+        "properties": {
+          "ids": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+          "label": { "$ref": "#/$defs/title" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "palette": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/color" } },
+    "layout": { "enum": ["radiant", "logic", "tree", "org", "timeline", "fishbone"] },
+    "shape": { "enum": ["rounded", "rectangle", "pill", "ellipse", "leaf"] },
+    "border": { "enum": ["none", "solid", "dashed", "dotted", "double"] },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,80}$" },
+    "title": { "type": "string", "pattern": "\\S" },
+    "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+    "position": { "type": "number", "minimum": -10000000, "maximum": 10000000 }
+  }
+}

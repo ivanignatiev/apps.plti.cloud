@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Create and edit `.jmindmap` files with Mindmap, validate them and export Markdown outlines.
+
 ## 1.0.0
 
 - Open and edit `.jweek` files with Week.

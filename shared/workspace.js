@@ -5,8 +5,10 @@ const printPage = () => window.print();
 // Ask where to save a plan. Returns the chosen file name, or nothing if the user cancels.
 // Browsers that do not let pages open this dialog download the file instead.
 async function savePlanAs(name, label, plan) {
-  const text = JSON.stringify(plan, null, 2);
-  const type = 'application/json';
+  return saveTextAs(name, label, JSON.stringify(plan, null, 2), 'application/json');
+}
+
+async function saveTextAs(name, label, text, type) {
   if (!window.showSaveFilePicker) {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const a = document.createElement('a');
