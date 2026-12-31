@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#295fd6">
+<title>Meeting</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<!-- WEB -->
+<header>
+  <div class="top wrap">
+    <div class="brand"><!-- MEETING ICON -->Meeting</div>
+    <nav aria-label="Views">
+      <button id="roomTab" aria-pressed="true" data-icon="layout">Workspace</button>
+      <button id="reportTab" aria-pressed="false" data-icon="report">Report</button>
+    </nav>
+    <div class="spacer"></div>
+    <span id="saved" role="status"></span>
+    <button id="new" data-icon="plus" aria-label="New meeting" title="New meeting"><span>New meeting</span></button>
+    <button id="files" aria-haspopup="true" data-icon="file">File<span data-icon="down"></span></button>
+  </div>
+</header>
+<div id="storageWarning" role="alert" hidden></div>
+<div id="fileTabs" role="group" aria-label="Open meetings" hidden></div>
+<!-- /WEB -->
+<main class="wrap">
+  <div id="room">
+    <section class="summary" aria-label="Meeting details">
+      <div class="intro">
+        <div class="line"><h1 id="title" class="rich" contenteditable="true" role="textbox" aria-label="Meeting title" data-placeholder="Untitled meeting"></h1><button class="icon" id="editTitle" aria-label="Edit meeting title" data-icon="edit"></button></div>
+        <div id="description" class="rich" contenteditable="true" role="textbox" aria-label="Meeting description" aria-multiline="true" data-placeholder="Add a meeting description…"></div>
+      </div>
+      <div class="schedule">
+        <button id="dateBtn" class="outline" aria-haspopup="dialog" aria-expanded="false"></button>
+        <button id="durationBtn" class="outline" aria-haspopup="true"></button>
+      </div>
+    </section>
+    <section id="timer" class="panel" aria-label="Meeting timer">
+      <svg class="scene" viewBox="0 0 460 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#cee5ff"/><stop offset=".57" stop-color="#f6faff"/><stop offset=".74" stop-color="#fff5da"/>
+          </linearGradient>
+          <linearGradient id="mist">
+            <stop stop-color="white"/><stop offset=".26" stop-color="white" stop-opacity=".85"/><stop offset=".62" stop-color="white" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="lake" x2=".1" y2="1">
+            <stop stop-color="#d7efff"/><stop offset="1" stop-color="#80bff5"/>
+          </linearGradient>
+          <linearGradient id="ridge" x2="0" y2="1">
+            <stop stop-color="#6da4ee"/><stop offset="1" stop-color="#96c4fa"/>
+          </linearGradient>
+          <g id="fir" fill="currentColor">
+            <path d="M0 0 -3 13 -1.5 12 -5 22 -2.6 21 -7 32 -4 31 -10 43 -5 41 -12 54 -6 52 -14 65 -1 63 -1 71 1 71 1 63 13 65 7 52 11 54 5 41 9 44 4 31 7 33 2.5 21 5 23 1.6 12 3.2 14Z"/>
+          </g>
+          <g id="grove">
+            <use href="#fir" transform="translate(0 11) scale(.5)"/><use href="#fir" transform="translate(7 5) scale(.59)"/>
+            <use href="#fir" transform="translate(15 14) scale(.45)"/><use href="#fir" transform="translate(20 1) scale(.67)"/>
+            <use href="#fir" transform="translate(29 9) scale(.56)"/><use href="#fir" transform="translate(36 17) scale(.4)"/>
+          </g>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h460v180H0z"/>
+        <circle cx="330" cy="58" r="24" fill="#ffce76"/>
+        <g fill="#fff" opacity=".8">
+          <path d="M132 45q8-10 26-9 10-17 26-3 15-3 21 6 16-1 24 6zM350 38q6-6 15-5 9-16 22-4 12-3 18 5 17 0 21 4z"/>
+          <path d="M246 68q8-6 21-5 9-12 21-2 17 0 22 7zM392 54q19-7 32-4 13-7 36-4v8z"/>
+        </g>
+        <g fill="none" stroke="#4772aa" stroke-linecap="round" stroke-width="1.5">
+          <path d="M231 40q6 0 9 4 3-6 9-7M258 28q4 0 6 3 2-4 6-4M272 45q4 0 6 3 2-4 6-4"/>
+        </g>
+        <path fill="#bdd9fb" d="m52 103 74-42 29 10 18-6 32 19 30-10 28 17 22-6 14 2 24-12 19 7 48-23 13 3 21-9 36 14v68H52z"/>
+        <path fill="#94bdf3" d="m275 112 57-21 25-16 20-6 19-16 12 3 29-20 23 14v83H275z"/>
+        <path fill="#e1efff" d="m357 75 20-6 19-16 12 3 29-20 23 14v8l-24-16-2 10-8-1-18 12-12-5-7 8-7 1-13 9Z"/>
+        <path fill="url(#ridge)" d="m0 125 82-33 42 5 34-17 16-2 24-18 19 15 13 3 17 13 19 4 26 15 46 12v15H0Z"/>
+        <path fill="#eff7ff" d="m158 80 16-2 24-18 19 15 13 3 14 11-27-10-12-7 4 11-14-15-9 11-5-2-12 8z"/>
+        <path fill="#6197e2" d="m460 70-32 11-20 1-28 15-22 2-32 15-46 12 180 9z"/>
+        <path fill="#4a83d0" d="m0 120 64-29 54 10 22-5 34-1 44 17 28 2 34 14H0z"/>
+        <path fill="url(#lake)" d="M0 127h460v53H0z"/>
+        <path fill="#fff" opacity=".77" d="M302 130h50l-27 2 14 2h-31l13-2zM303 138h31l-24 2zM318 143h26l-18 2zM274 149h41l-30 2zM192 135h70v1h-70zM240 160h65l-45 2zM349 151h39l-25 2zM175 170h54v1h-54z"/>
+        <path fill="#356fc4" d="M460 86q-17 9-30 11l-25 11-15 2-21 12-32 6h123z"/>
+        <g color="#356fc4">
+          <use href="#grove" transform="translate(380 103) scale(.34)"/><use href="#grove" transform="translate(394 97) scale(.4)"/>
+          <use href="#grove" transform="translate(410 92) scale(.46)"/><use href="#grove" transform="translate(430 75) scale(.65)"/>
+        </g>
+        <path fill="#3972c1" d="M0 104q70-11 124 13l27 5 23 9 42 7-35 2H0z"/>
+        <g color="#3972c1">
+          <use href="#grove" transform="translate(110 86) scale(.9)"/><use href="#grove" transform="translate(143 107) scale(.54)"/>
+          <use href="#grove" transform="translate(166 122) scale(.28)"/>
+        </g>
+        <g transform="translate(291 121)">
+          <path d="M-11 24h21l-4 4H-7z" fill="#285399"/><path d="M1 0v22h-11zM3 9v13h7z" fill="white"/>
+          <path d="M-8 30h14l-11 2 8 2h-7z" fill="#fff" opacity=".6"/>
+        </g>
+        <path fill="#2b5cad" d="M460 126q-32 1-62 13l-21 8-44 10 127 4z"/>
+        <g color="#2b5cad">
+          <use href="#grove" transform="translate(362 137) scale(.35)"/><use href="#grove" transform="translate(380 119) scale(.66)"/>
+          <use href="#grove" transform="translate(412 106) scale(.8)"/>
+        </g>
+        <g color="#204d99">
+          <path fill="currentColor" d="M460 140q-42 8-60 17l-39 16-44 7h143z"/>
+          <use href="#grove" transform="translate(369 146) scale(.55)"/><use href="#grove" transform="translate(397 125) scale(.86)"/>
+          <use href="#fir" transform="translate(430 96) scale(1.05)"/><use href="#fir" transform="translate(449 74) scale(1.45)"/>
+          <use href="#fir" transform="translate(461 116) scale(.9)"/>
+        </g>
+        <path fill="url(#mist)" d="M0 0h460v180H0z"/>
+      </svg>
+      <div class="focus">
+        <div class="eyebrow"><span class="dot"></span><span id="stage">Current item</span></div>
+        <div id="topic" aria-live="polite"></div>
+        <div class="controls">
+          <button id="start" class="primary"></button>
+          <button id="next" class="outline"></button>
+          <button id="reset" class="icon" title="Reset timers" aria-label="Reset timers" data-icon="reset"></button>
+        </div>
+      </div>
+      <div class="clocks">
+        <div class="clock" id="itemClock">
+          <div class="clockLabel" data-icon="timer"><span>Item remaining</span></div>
+          <div class="digits" role="timer"></div>
+          <div class="track"><div></div></div>
+        </div>
+        <div class="clock" id="meetingClock">
+          <div class="clockLabel" data-icon="clock"><span>Meeting remaining</span></div>
+          <div class="digits" role="timer"></div>
+          <div class="track"><div></div></div>
+        </div>
+      </div>
+    </section>
+    <div id="panels">
+      <section id="agenda" class="panel">
+        <div class="panelHeader">
+          <h2 data-icon="ordered">Agenda</h2><span id="count"></span>
+          <div class="spacer"></div>
+          <div id="budget"></div>
+          <button id="agendaMenu" class="icon" data-icon="dots" title="Agenda options" aria-label="Agenda options" aria-haspopup="true"></button>
+        </div>
+        <div id="projection" hidden><span></span><button id="fit">Fit agenda to time</button></div>
+        <div class="row headings"><span>Topic</span><span>Target</span><span>Elapsed</span></div>
+        <div id="rows"></div>
+        <div class="addRow"><button id="add" data-icon="plus">Add item</button>
+          <small><kbd>Enter</kbd> Add item <kbd>Shift + Enter</kbd> New line <kbd>Tab</kbd> Indent <kbd>Shift + Tab</kbd> Outdent</small>
+        </div>
+      </section>
+      <section id="minutes" class="panel">
+        <div class="panelHeader">
+          <h2 data-icon="notes">Meeting minutes</h2><div class="spacer"></div>
+          <button id="expand" class="icon" data-icon="expand" title="Expand minutes" aria-label="Expand minutes"></button>
+          <button id="notesMenu" class="icon" data-icon="dots" title="Minutes options" aria-label="Minutes options" aria-haspopup="true"></button>
+        </div>
+        <div id="noteTools" class="toolbar" role="group" aria-label="Minutes formatting"></div>
+        <div id="sections"></div>
+      </section>
+    </div>
+  </div>
+  <section id="report" hidden></section>
+</main>
+<!-- WEB -->
+<!-- FOOTER -->
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <div class="line">
+    <h2 id="aboutTitle">About Meeting</h2>
+    <div class="spacer"></div>
+    <button class="icon" data-icon="close" aria-label="Close"></button>
+  </div>
+  <p>Plan an agenda, time the discussion and capture decisions. Press Enter to add a topic, Shift + Enter for a new line, Tab to indent and Shift + Tab to outdent.</p>
+  <p>Blue marks the current item, amber means time is running low and red means overtime. Timers keep counting until paused or finished.</p>
+  <p>Meeting works offline. Your browser saves open meetings locally. Choose <strong>File → Save as…</strong> to back up or share a .jmeeting file. Reopened meetings start paused.</p>
+</dialog>
+<input type="file" id="upload" multiple accept=".jmeeting,.json,application/json" hidden>
+<!-- /WEB -->
+<div id="floating" class="toolbar" role="group" aria-label="Text formatting" hidden></div>
+<div id="popup" hidden></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+/* SCRIPT */
+</script>
+</body>
+</html>

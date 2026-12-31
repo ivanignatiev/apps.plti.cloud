@@ -52,5 +52,24 @@
       { "id": "markdown", "title": "Export Markdown…" }
     ],
     "statusCommand": "fit"
+  },
+  {
+    "id": "meeting",
+    "name": "Meeting",
+    "domain": "meeting.plti.cloud",
+    "description": "Plan agendas, time discussions and record minutes offline.",
+    "modules": ["icons", "editor", "model", "<host>", "app"],
+    "file": { "extension": "jmeeting", "label": "Meeting", "schema": "meeting.schema.json" },
+    "skill": { "format": "FORMAT.md", "validator": "model" },
+    "commands": [
+      { "id": "workspace", "title": "Workspace", "icon": "list-ordered" },
+      { "id": "report", "title": "Meeting Report", "icon": "graph" },
+      { "id": "add", "title": "Add Agenda Item", "icon": "add" },
+      { "id": "print", "title": "Print Report…" },
+      { "id": "reset", "title": "Reset Timers…" },
+      { "id": "clearAgenda", "title": "Clear Agenda…" },
+      { "id": "clearMinutes", "title": "Clear Minutes…" }
+    ],
+    "statusCommand": "workspace"
   }
 ]

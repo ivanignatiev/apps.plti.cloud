@@ -20,7 +20,10 @@ main {
   width: min(100%, 620px);
   margin: 0 auto;
   flex: 1;
-  padding: clamp(48px, 18vh, 180px) var(--gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px var(--gutter);
 }
 h1 {
   display: flex;
@@ -70,6 +73,9 @@ nav {
 }
 .icon.mindmap {
   background: #efebff;
+}
+.icon.meeting {
+  background: #e7f0ff;
 }
 .app strong {
   display: block;

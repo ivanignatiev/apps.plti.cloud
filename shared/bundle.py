@@ -35,7 +35,7 @@ def embed_schema(app, host, script):
 def script_for(app, host):
     """Join the app modules with the shell for one host: "web" or "vscode"."""
     src = app_root(app) / "src"
-    parts = [read(shared / ("workspace.js" if host == "web" else "vscode.js"))]
+    parts = [read(shared / ("workspace.js" if host == "web" else "vscode.js")), read(shared / "paste.js")]
     for module in app["modules"]:
         parts.append(read(src / f"{host if module == '<host>' else module}.js"))
     return embed_schema(app, host, "\n".join(parts))

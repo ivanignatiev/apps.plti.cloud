@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix pasting text into notes, meeting agendas and mind map titles in VS Code.
+- Create and edit `.jmeeting` files with Meeting, time agenda items, capture minutes and print reports.
 - Create and edit `.jmindmap` files with Mindmap, validate them and export Markdown outlines.
 
 ## 1.0.0

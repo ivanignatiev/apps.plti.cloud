@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Meeting v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "title", "description", "date", "start", "duration", "agenda", "current", "removedTime", "minutes"],
+  "properties": {
+    "format": { "const": "plti-meeting" },
+    "version": { "const": 1 },
+    "title": { "type": "string", "description": "Single-line HTML." },
+    "description": { "type": "string" },
+    "date": { "type": "string", "format": "date", "pattern": "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "start": {
+      "description": "Local time or null for a duration-only meeting.",
+      "type": ["string", "null"],
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "duration": { "$ref": "#/$defs/minutes" },
+    "agenda": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "target", "depth", "elapsed", "covered"],
+        "properties": {
+          "title": { "type": "string" },
+          "target": { "$ref": "#/$defs/minutes" },
+          "depth": { "type": "integer", "minimum": 0, "description": "Start at zero and increase by at most one per row." },
+          "elapsed": { "$ref": "#/$defs/milliseconds" },
+          "covered": { "type": "boolean" }
+        }
+      }
+    },
+    "current": { "type": "integer", "minimum": -1, "description": "Index of an open item, or -1 if none remain." },
+    "removedTime": { "$ref": "#/$defs/milliseconds" },
+    "minutes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["information", "decisions", "actions", "next", "misc"],
+      "properties": {
+        "information": { "type": "string" },
+        "decisions": { "type": "string" },
+        "actions": { "type": "string" },
+        "next": { "type": "string" },
+        "misc": { "type": "string" }
+      }
+    },
+    "savedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9][.][0-9]{3}Z$" },
+    "running": { "type": "boolean", "description": "Snapshot information only. Timers always open paused." }
+  },
+  "$defs": {
+    "minutes": { "type": "integer", "minimum": 1, "maximum": 1440, "description": "Whole minutes." },
+    "milliseconds": { "type": "integer", "minimum": 0, "maximum": 9007199254740991, "description": "Elapsed milliseconds." }
+  }
+}

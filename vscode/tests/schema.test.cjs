@@ -17,6 +17,32 @@ const ajv = new Ajv({ strict: true, allowUnionTypes: true, formats: { date: isDa
 
 // Each edit changes the example of the format document. The schema and the app must agree on the result.
 const edits = {
+  meeting: {
+    accepted: [
+      (p) => Object.assign(p, { start: null, agenda: [], current: -1 }),
+      (p) => Object.assign(p, { start: '23:59', duration: 1440, removedTime: 1234 }),
+      (p) => Object.assign(p, { running: true, savedAt: '2027-01-15T10:05:00.000Z' }),
+      (p) => Object.assign(p.agenda[1], { target: 1, elapsed: 90000 }),
+    ],
+    rejected: [
+      (p) => (p.version = 2),
+      (p) => (p.format = 'meeting'),
+      (p) => (p.extra = true),
+      (p) => (p.date = '2027-02-29'),
+      (p) => (p.start = '24:00'),
+      (p) => (p.duration = 0),
+      (p) => (p.removedTime = -1),
+      (p) => (p.current = -2),
+      (p) => (p.agenda[0].target = 1441),
+      (p) => (p.agenda[0].elapsed = 0.5),
+      (p) => (p.agenda[1].depth = -1),
+      (p) => (p.agenda[1].covered = 1),
+      (p) => delete p.minutes.actions,
+      (p) => (p.minutes.next = null),
+      (p) => (p.running = 'yes'),
+      (p) => (p.savedAt = 'yesterday'),
+    ],
+  },
   mindmap: {
     accepted: [
       (p) => (p.nodes[0].layout = 'fishbone'),

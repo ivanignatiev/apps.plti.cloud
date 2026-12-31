@@ -8,16 +8,17 @@ async function savePlanAs(name, label, plan) {
   return saveTextAs(name, label, JSON.stringify(plan, null, 2), 'application/json');
 }
 
+function downloadText(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 async function saveTextAs(name, label, text, type) {
-  if (!window.showSaveFilePicker) {
-    const url = URL.createObjectURL(new Blob([text], { type }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    return;
-  }
+  if (!window.showSaveFilePicker) return downloadText(name, text, type);
   let file;
   try {
     file = await window.showSaveFilePicker({

@@ -150,7 +150,7 @@ function rename(first) {
   if (!el.isContentEditable) el.contentEditable = 'true';
   el.onpaste = (e) => {
     e.preventDefault();
-    document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/[\r\n]+/g, ' '));
+    insertPaste(el, 'insertText', e.clipboardData.getData('text/plain').replace(/[\r\n]+/g, ' '));
   };
   el.ondrop = (e) => e.preventDefault();
   el.setAttribute('aria-label', 'Topic title');
@@ -395,7 +395,7 @@ notes.onblur = () => {
 };
 notes.onpaste = (e) => {
   e.preventDefault();
-  document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  insertPaste(notes, 'insertText', e.clipboardData.getData('text/plain'));
 };
 notes.ondrop = (e) => e.preventDefault();
 for (const b of document.querySelectorAll('[data-format]')) {

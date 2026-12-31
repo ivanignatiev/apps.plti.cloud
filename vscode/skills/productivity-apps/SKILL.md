@@ -1,6 +1,6 @@
 ---
 name: productivity-apps
-description: Create, edit and check .jweek weekly plans, .jroadmap yearly roadmaps and .jmindmap mind maps for the Productivity Apps VS Code extension. Use when the user asks to brainstorm or structure ideas in a mind map, plan a week, schedule time blocks, build a yearly roadmap, set goals, milestones or deadlines, turn notes, tasks or a calendar into a plan, or change an existing .jweek, .jroadmap or .jmindmap file.
+description: Create, edit and check .jweek weekly plans, .jroadmap yearly roadmaps, .jmindmap mind maps and .jmeeting agendas and minutes for the Productivity Apps VS Code extension. Use when the user asks to plan a meeting, record minutes, brainstorm or structure ideas in a mind map, plan a week, schedule time blocks, build a yearly roadmap, set goals, milestones or deadlines, turn notes, tasks or a calendar into a plan, or change an existing .jweek, .jroadmap, .jmindmap or .jmeeting file.
 ---
 
 # Productivity Apps files
@@ -12,8 +12,9 @@ All file types are plain JSON that the user opens in a visual editor.
 | `*.jweek` | Seven days of time blocks, categories and notes | [references/week.md](references/week.md) |
 | `*.jroadmap` | One year of streams, year goals, monthly goals, key dates and comments | [references/roadmap.md](references/roadmap.md) |
 | `*.jmindmap` | Topics, branches, relationships and summaries | [references/mindmap.md](references/mindmap.md) |
+| `*.jmeeting` | Meeting details, timed agenda and minutes | [references/meeting.md](references/meeting.md) |
 
-Use a mind map for brainstorming. Use a week for things with a day or time. Use a roadmap for things with a month or a date in a longer plan. If the user wants several weeks, create one file for each week.
+Use a meeting for a timed agenda and its minutes. Use a mind map for brainstorming. Use a week for things with a day or time. Use a roadmap for things with a month or a date in a longer plan. If the user wants several weeks, create one file for each week.
 
 ## Workflow
 
@@ -23,7 +24,7 @@ Use a mind map for brainstorming. Use a week for things with a day or time. Use 
 4. Check every file you wrote. Run this from the folder of this skill, with full paths to the files:
 
    ```sh
-   node scripts/validate.cjs /path/to/plan.jweek /path/to/plan.jroadmap /path/to/ideas.jmindmap
+   node scripts/validate.cjs /path/to/plan.jweek /path/to/plan.jroadmap /path/to/ideas.jmindmap /path/to/sync.jmeeting
    ```
 
    It prints `OK` or the first problem with its location. Fix the problem and run it again until every file is `OK`. Without Node.js, compare the file with the rules below and tell the user that you could not run the check.
@@ -31,13 +32,13 @@ Use a mind map for brainstorming. Use a week for things with a day or time. Use 
 
 If the user already has the file open with unsaved changes, ask them to save it before you write.
 
-An empty file is valid. It opens as a blank plan or map.
+An empty file is valid. It opens as a blank plan, map or meeting.
 
 ## Rules for all files
 
 - Every field in the reference is required unless it is marked optional. Use `""`, `[]` or `null` for empty values. Do not leave the field out.
 - Use short, readable identifiers with letters, digits, hyphens or underscores, such as `standup-mon`. Each `id` must be unique in the file.
-- Titles are plain text. Notes and week descriptions are HTML, not Markdown. Write `<b>`, `<ul><li>` and `<div>`, and escape `&`, `<` and `>` in ordinary text.
+- Meeting titles and agenda topics support HTML. Other apps use plain text titles. Notes and week descriptions are HTML, not Markdown. Write `<b>`, `<ul><li>` and `<div>`, and escape `&`, `<` and `>` in ordinary text.
 - Do not invent commitments, dates or progress. Ask, or leave the item out. Set items as done only if the user says so.
 
 Planner checklist formats:
@@ -78,3 +79,10 @@ Stream colors: `#8756dc`, `#367be5`, `#18996c`, `#df8b16`, `#e6638a`, `#16a6b0`,
 - Include exactly one topic with ID `root` and null parent. Other null parents are floating topics. Reference existing IDs, avoid parent cycles and keep siblings in display order.
 - Omit `todo` for ordinary topics. False denotes an unfinished task. Parent progress comes from terminal tasks. Omit optional fields when unused.
 - Use one emoji per topic at most. Use only the note tags in the format reference. Links go in the topic URL field.
+
+## Meeting rules
+
+- Follow [references/meeting.md](references/meeting.md) and [references/meeting.schema.json](references/meeting.schema.json). Use `format` equal to `"plti-meeting"` and version 1. Include all five minutes fields even when empty.
+- Use whole minutes for `duration` and `target`, milliseconds for `elapsed` and `removedTime`. Keep recorded times when editing. New items start uncovered with zero elapsed time.
+- The first depth is 0. Increase depth by at most one per item. Every item has its own target, including parents.
+- Keep `current` pointing at an uncovered item by zero-based index. Use -1 only for an empty or fully covered agenda. Omit the optional web snapshot fields when creating a file.

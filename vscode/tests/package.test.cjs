@@ -60,7 +60,7 @@ test('the skill describes and checks every app', (t) => {
 });
 
 test('the skill explains what is wrong', (t) => {
-  const [week, roadmap] = ['week', 'roadmap'].map((id) => example(apps.find((app) => app.id === id)));
+  const [week, roadmap, meeting] = ['week', 'roadmap', 'meeting'].map((id) => example(apps.find((app) => app.id === id)));
   const change = (plan, edit) => {
     const copy = structuredClone(plan);
     edit(copy);
@@ -75,6 +75,9 @@ test('the skill explains what is wrong', (t) => {
     ['f.jroadmap', change(roadmap, (plan) => (plan.streams[0].goals[1].tags = [])), /goals\[1\] has an unknown field tags/],
     ['g.jweek', '{ "version": 3, }', /JSON/],
     ['h.txt', {}, /Unsupported file type/],
+    ['i.jmeeting', change(meeting, (p) => (p.current = 0)), /current must point/],
+    ['j.jmeeting', change(meeting, (p) => (p.agenda[1].depth = 2)), /agenda\[1\]\.depth/],
+    ['k.jmeeting', change(meeting, (p) => (p.current = -1)), /current must point/],
   ];
   const result = check(t, ...cases);
   assert.equal(result.status, 1);

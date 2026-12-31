@@ -1,7 +1,7 @@
 {
   "name": "productivity-apps",
   "displayName": "Productivity Apps",
-  "description": "Edit weekly plans, roadmaps and mind maps in visual editors for .jweek, .jroadmap and .jmindmap files.",
+  "description": "Edit weekly plans, roadmaps, mind maps and meeting agendas in visual editors for .jweek, .jroadmap, .jmindmap and .jmeeting files.",
   "version": "1.0.0",
   "publisher": "ivanignatiev",
   "license": "MIT",
@@ -11,6 +11,7 @@
     "Other"
   ],
   "keywords": [
+    "meeting",
     "mindmap",
     "planner",
     "roadmap",

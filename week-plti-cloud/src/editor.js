@@ -228,9 +228,10 @@ function editor(container, html, label, placeholder, update) {
   area.onpaste = (e) => {
     e.preventDefault();
     const text = e.clipboardData.getData('text/plain');
-    document.execCommand('insertText', false, text);
-    autoLink(area);
-    changed();
+    insertPaste(area, 'insertText', text, () => {
+      autoLink(area);
+      changed();
+    });
   };
   area.ondrop = (e) => e.preventDefault();
   area.onmousedown = (e) => {

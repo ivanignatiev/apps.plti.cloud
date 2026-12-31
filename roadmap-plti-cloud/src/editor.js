@@ -106,8 +106,8 @@ function bindEditor(parent,onEdit=()=>{}){
  area.onpaste=e=>{
    e.preventDefault();
    const h=e.clipboardData.getData('text/html');
-   document.execCommand('insertHTML',false,h?clean(h):clean(esc(e.clipboardData.getData('text/plain')).replaceAll('\n','<br>')));
-   changed();
+   const html=h?clean(h):clean(esc(e.clipboardData.getData('text/plain')).replaceAll('\n','<br>'));
+   insertPaste(area,'insertHTML',html,changed);
  };
  area.ondrop=e=>e.preventDefault();
  area.onkeydown=e=>{

@@ -1,0 +1,47 @@
+// Line icons adapted from Roadmap.
+const paths = {
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
+  report:'M4 20v-8h3v8z M11 20V4h3v16z M18 20V8h3v12z',
+  cloud:'M6 18a5 5 0 1 1 .3-10A7 7 0 0 1 20 10a4 4 0 0 1-1 8 M9 15l2 2 4-5',
+  file:'M2 7V5q0-2 2-2h5l3 3h8q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7 M2 10h20',
+  down:'M6 9l6 6 6-6',
+  plus:'M5 12h14 M12 5v14',
+  close:'M6 6l12 12 M6 18 18 6',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2 M3 10h18 M8 3v4 M16 3v4',
+  dots:'M5 12h.1M12 12h.1M19 12h.1',
+  grip:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1',
+  check:'M5 12l5 5L20 6',
+  notes:'M6 3h13q2 0 2 2v14q0 2-2 2H6V3 M3 7h5 M3 12h5 M3 17h5 M12 8h5 M12 12h3',
+  expand:'M4 10V4h6 M14 4h6v6 M20 14v6h-6 M10 20H4v-6',
+  edit:'M3 21l1-5L17 3q1-1 3 1t1 3L8 20z M14 6l4 4',
+  trash:'M3 6h18 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',
+  up:'M5 11l7-7 7 7 M12 4v16',
+  lower:'M5 13l7 7 7-7 M12 20V4',
+  download:'M4 16v5h16v-5 M12 3v13 M7 11l5 5 5-5',
+  reset:'M3 4v6h6 M3 10a9 9 0 1 1 1 7',
+  ordered:'M3 4h1v5 M3 15q3-3 3 0l-3 4h3 M10 6h11 M10 17h11',
+  print:'M6 8V3h12v5 M6 17H2V8h20v9h-4 M6 14h12v7H6z M17 11h1',
+  warning:'M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z M12 9v5 M12 17.5v.1',
+  link:'M10 13a5 5 0 0 1 0-7l3-3a5 5 0 0 1 7 7l-2 2 M14 11a5 5 0 0 1 0 7l-3 3a5 5 0 0 1-7-7l2-2',
+  arrowRight:'M4 12h16 M13 5l7 7-7 7',
+  layout:'M3 5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2z M3 9h18 M14 9v12',
+  timer:'M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M10 2h4 M12 14l3-4 M18 7l1.5-1.5',
+  play:'M6 4.5Q6 3 7.5 4l12 7q1.5 1 0 2l-12 7Q6 21 6 19.5Z',
+  pause:'M6 4h3v16H6z M15 4h3v16h-3z',
+  skip:'M4 5l11 7-11 7z M19 5v14',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v5 M12 7.5v.1',
+  action:'M21 11v8q0 2-2 2H5q-2 0-2-2V5q0-2 2-2h11 M8 11l4 4L22 4',
+  misc:'M5 4h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-1 0-1-2V6q0-2 2-2 M8 11h.2M12 11h.2M16 11h.2',
+  good:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7.6 12.1l3 3 6-6',
+  indent:'M3 5h18 M12 10h9 M12 14h9 M3 19h18 M4 9l3 3-3 3',
+  outdent:'M3 5h18 M12 10h9 M12 14h9 M3 19h18 M7 9l-3 3 3 3',
+  clear:'M5 4h14 M12 4 8 20 M3 20h8 M14 14l7 7 M21 14l-7 7',
+  shrink:'M10 4v6H4 M14 4v6h6 M10 20v-6H4 M14 20v-6h6',
+  bullet:'M4 5h1v1H4z M4 11h1v1H4z M4 17h1v1H4z M10 5.5h11 M10 11.5h11 M10 17.5h11',
+  gavel:'M11 5l7 7 M7 9l7 7 M6 10l6-6 M13 17l6-6 M9 12l-7 7 2 2 7-7 M12 21h10',
+};
+function icon(name, size=18) {
+  const weight = ['dots','grip'].includes(name) ? 3.2 : 1.8;
+  const fill = ['play','pause','skip'].includes(name) ? 'currentColor' : 'none';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+}
